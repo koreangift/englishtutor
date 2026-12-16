@@ -345,17 +345,23 @@ async function runCloud(){
  $('make').disabled=true;
  $('status').textContent='문제 생성 및 AI 최종 검수 중입니다. 창을 닫지 마세요.';
  try{
+  const n=controls.reduce((total,_,i)=>total+qty(i),0);
+  const member=globalThis.etMember;
+  if(!member)throw Error('회원 기능을 불러오지 못했습니다.');
+  await member.check(token,n);
+  if(start!==revision)return;
+  const request=crypto.randomUUID();
   const r=await fetch('/api/exam',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
    body:JSON.stringify({passage,grade:grade(),level:level(),counts:controls.map((_,i)=>qty(i)),consent:true})});
   const data=await r.json();
   if(start!==revision)return;
   if(!r.ok)throw Error(data.error||'출제 실패');
-  audit(data.questions);
+  audit(data.questions,true,()=>member.debit(token,request,n));
  }catch(e){
   if(start===revision)$('status').textContent='문제지 보류 · '+e.message;
  }finally{$('make').disabled=false}
 }
-function audit(list,cloud=true){
+function audit(list,cloud=true,debit=null){
  const pending=new Set();
  const note=$('auditNote');
  $('audit').hidden=false;
@@ -365,6 +371,26 @@ function audit(list,cloud=true){
  $('items').replaceChildren();
  $('answers').hidden=$('print').hidden=true;
  $('output').className='hold';
+ const start=revision;
+ let paying=false;
+ const retry=document.createElement('button');
+ retry.textContent='같은 요청으로 차감 다시 확인';retry.hidden=true;
+ retry.onclick=()=>{retry.hidden=true;refresh()};
+ $('editors').append(retry);
+ async function settle(){
+  $('print').hidden=true;$('output').className='hold';
+  if(paying)return;
+  paying=true;note.textContent='이용권 잔여량 확인 중…';
+  try{
+   await debit();debit=null;
+   if(start===revision)refresh();
+  }catch{
+   if(start===revision){
+    note.textContent='차감 여부를 확인하지 못했습니다. 새로 출제하지 말고 같은 요청으로 다시 확인하세요.';
+    retry.hidden=false;
+   }
+  }finally{paying=false}
+ }
  function refresh(){
   try{
    const checked=inspectExam(JSON.stringify(list),cloud);
@@ -380,6 +406,7 @@ function audit(list,cloud=true){
    note.textContent='형식 검사 보류 · '+e.message;
   }
   $('status').textContent=note.textContent;
+  if(debit&&!pending.size&&!$('print').hidden)settle();
  }
  list.forEach((q,i)=>{
   const details=document.createElement('details'),summary=document.createElement('summary');

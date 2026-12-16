@@ -9,9 +9,38 @@
   const message = id('memberMessage'), submit = id('submitMember');
   const storageKey = 'et.auth.v1';
   const labels = {login:'로그인', signup:'회원가입', recover:'재설정 메일 받기', update:'새 비밀번호 저장', profile:'내 계정'};
-  let token = '', mode, user, balance, busy = false;
+  let token = '', mode, user, balance, wallet, busy = false;
+  labels.profile='마이페이지';
+  const rpc=(name,data={},access=token)=>api('/rest/v1/rpc/et_'+name,'POST',data,access);
+  const date=value=>new Date(value).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});
+  function wipe(){
+    id('leavePassword').value=id('leaveText').value='';
+    id('leaveBox').open=false;
+  }
+  function dashboard(w=wallet){
+    const names={monthly:'월간회원',annual:'연간회원',academy:'학원회원'};
+    id('planName').textContent=w?(names[w.plan]||'일반회원'):'이용권 조회 불가';
+    id('planEnd').textContent=w?.expires?date(w.expires)+' 만료':w?'활성 구독 없음':'';
+    const remaining=w?.balance??balance;
+    id('remaining').textContent=remaining==null?'—':remaining+'문제';
+    id('monthUsed').textContent=w?w.month+'문제':'—';
+    const bar=id('planProgress');
+    bar.hidden=!w?.quota;
+    if(w?.quota){bar.max=w.quota;bar.value=w.used;bar.ariaLabel='이번 이용 기간 사용량'}
+    id('balanceDetail').textContent=w?(w.quota?'회원권 '+w.used+' / '+w.quota+'문제 사용 · '+date(w.cycleEnd)+'까지\n':'')+'체험·충전 잔여 '+w.base+'문제':'잠시 후 새로고침해 주세요.';
+    id('displayName').value=w?.name||'';
+    const list=id('historyRows');list.replaceChildren();
+    const kinds={signup:'무료 체험',purchase:'이용권 충전',usage:'문제 생성',refund:'환불',subscription:'회원권 지급'};
+    list.textContent=w?.history?.length?'':w?'아직 이용 내역이 없습니다.':'조회하지 못했습니다.';
+    for(const h of w?.history||[]){
+      const row=document.createElement('div'),num=document.createElement('strong');
+      row.className='line';row.textContent=date(h.created_at)+'  '+(kinds[h.kind]||'조정');
+      num.textContent=(h.delta>0?'+':'')+h.delta+'문제';
+      row.append(num);list.append(row);
+    }
+  }
   function clear() {
-    token = ''; user = null; balance = null;
+    token = ''; user = null; balance = null;wallet=null;wipe();dashboard();
     sessionStorage.removeItem(storageKey);
     button.textContent = '로그인 / 회원가입';
   }
@@ -36,6 +65,10 @@
     mode = next;
     password.value = '';
     const profile = mode==='profile';
+    wipe();id('myPage').hidden=!profile;
+    id('settingsBox').hidden=true;
+    id('editProfile').hidden=false;
+    if(profile)dashboard();
     const update = mode==='update';
     id('memberTitle').textContent = labels[mode];
     submit.textContent = labels[mode];
@@ -46,7 +79,7 @@
     password.minLength = mode==='login'?1:10;
     password.placeholder = mode==='login'?'비밀번호 입력':'10자 이상 입력';
     id('memberLinks').replaceChildren();
-    message.textContent = notice || (profile ? user.email+'\n'+(balance==null?'잔여 문항 조회 실패':'잔여 '+balance+'문제')+'\n현재 미리보기는 잔여량을 차감하지 않습니다.' :
+    message.textContent = notice || (profile ? (wallet?.name?wallet.name+' 선생님 · ':'')+user.email+'\n무료 미리보기는 차감되지 않습니다.' :
       mode==='signup'?'테스트 가입 시 3문제를 지급합니다. 현재 인증 메일은 프로젝트 팀원 주소로만 받을 수 있습니다. 일반 방문자는 가입 없이 문제를 만들 수 있습니다.' :
       mode==='recover'?'가입한 이메일로 재설정 링크를 보내드립니다.' :
       update?'다른 사이트에서 쓰지 않는 비밀번호를 입력하세요.':'이메일로 로그인하면 잔여 문항을 확인할 수 있어요.');
@@ -60,20 +93,72 @@
       }));
     } else if(mode==='login') {
       link('회원가입',()=>view('signup'));link('비밀번호 찾기',()=>view('recover'));
+      link('마이페이지 미리보기',()=>{
+        const now=new Date(),end=new Date(now.getTime()+14*86400000);
+        form.hidden=true;id('myPage').hidden=false;id('editProfile').hidden=true;
+        id('memberTitle').textContent='마이페이지 미리보기';
+        message.textContent='예시 데이터입니다. 로그인하면 내 이용권이 표시됩니다.';
+        dashboard({plan:'monthly',balance:287,quota:350,used:63,base:0,month:63,expires:end,cycleEnd:end,
+          history:[{kind:'usage',delta:-63,created_at:now},{kind:'subscription',delta:350,created_at:now}]});
+        id('memberLinks').replaceChildren();link('로그인으로 돌아가기',()=>view('login'));
+      });
     } else if(!update) link('로그인으로 돌아가기',()=>view('login'));
     if(!modal.open) modal.showModal();
   }
   async function load(access) {
     const account = await api('/auth/v1/user','GET',undefined,access);
     if(!account?.id) throw new Error();
-    user=account; token=access; balance=null;
+    user=account; token=access; balance=null;wallet=null;
     sessionStorage.setItem(storageKey,access);
     try {
-      const rows = await api('/rest/v1/credits?select=balance&user_id=eq.'+encodeURIComponent(user.id),'GET',undefined,token);
-      balance=rows[0]?.balance ?? null;
-    } catch { balance=null }
-    button.textContent=balance==null?'내 계정':'내 계정 · '+balance+'문제';
+      const w=await rpc('wallet');
+      if(!Number.isInteger(w?.balance))throw Error();
+      wallet=w;balance=w.balance;
+    } catch {
+      try{
+        const rows=await api('/rest/v1/credits?select=balance&user_id=eq.'+encodeURIComponent(user.id),'GET',undefined,token);
+        balance=rows[0]?.balance??null;
+      }catch{balance=null}
+    }
+    button.textContent=balance==null?'마이페이지':'마이페이지 · '+balance+'문제';
   }
+  id('seePlans').onclick=()=>{modal.close();id('price').click()};
+  id('editProfile').onclick=()=>{wipe();id('settingsBox').hidden=!id('settingsBox').hidden;id('historyBox').open=id('settingsBox').hidden};
+  id('saveName').onclick=()=>run(async()=>{
+    const name=id('displayName').value.trim();
+    if(!name||name.length>30){message.textContent='이름을 1~30자로 입력하세요.';return}
+    await rpc('rename',{p_name:name});await load(token);view('profile','표시 이름을 저장했습니다.');
+  });
+  id('changePassword').onclick=()=>{if(!busy)view('update')};
+  id('leaveAccount').onclick=()=>{
+    const pw=id('leavePassword').value;
+    if(!pw||id('leaveText').value!=='회원탈퇴'){message.textContent='현재 비밀번호와 회원탈퇴 문구를 입력하세요.';return}
+    if(!confirm('이 계정을 영구 삭제하시겠습니까? 되돌릴 수 없습니다.'))return;
+    wipe();
+    run(async()=>{
+      const session=await api('/auth/v1/token?grant_type=password','POST',{email:user.email,password:pw});
+      if(!session?.access_token||session.user?.id!==user.id)throw Error();
+      try{await rpc('leave',{p_confirm:'회원탈퇴'},session.access_token)}
+      catch{message.textContent='탈퇴를 확인하지 못했습니다. 결제·구독 이력이 있으면 운영자에게 문의하세요.';return}
+      clear();email.value='';view('login','탈퇴가 완료되었습니다.');
+    });
+  };
+  globalThis.etMember={
+    async check(access,n){
+      if(token!==access||!user)throw Error('다시 로그인하세요.');
+      const w=await rpc('wallet',{},access);
+      if(!Number.isInteger(w?.balance)||w.balance<n)throw Error('잔여 문제 수를 확인하세요.');
+    },
+    async debit(access,request,n){
+      if(token!==access||!user)throw Error('세션이 변경됐습니다.');
+      const w=await rpc('wallet',{p_request:request,p_count:n},access);
+      if(!Number.isInteger(w?.balance))throw Error();
+      if(token===access){
+        wallet=w;balance=w.balance;button.textContent='마이페이지 · '+balance+'문제';
+        if(mode==='profile')dashboard();
+      }
+    }
+  };
   async function run(task) {
     if(busy) return;
     busy=submit.disabled=true;
@@ -96,7 +181,7 @@
   };
   id('exitMember').onclick=()=>{if(!busy)modal.close()};
   modal.oncancel=e=>{if(busy)e.preventDefault()};
-  modal.onclose=()=>{password.value='';if(mode==='update')token=''};
+  modal.onclose=()=>{password.value='';wipe();if(mode==='update'&&!user)token=''};
   form.onsubmit=e=>{
     e.preventDefault();
     if(form.hidden || location.protocol==='file:')return;

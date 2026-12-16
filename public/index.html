@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>English Tutor · 영어 변형문제 만들기</title>
-<link rel="stylesheet" href="studio.css?v=exam2">
+<link rel="stylesheet" href="studio.css?v=member1">
 <header><nav><a class="brand" href="index.html"><svg width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#225af3"/><path d="M7 10q6-1 10 3v15q-4-4-10-3M29 10q-6-1-10 3v15q4-4 10-3" fill="white"/></svg>English Tutor</a>
 <a class="active" href="#workspace">문제 만들기</a><a href="library.html#library">자료실</a><button id="price">요금제</button><button id="guide">ⓘ　사용 가이드</button><button id="account">로그인 / 회원가입</button></nav></header>
 <main>
@@ -63,6 +63,25 @@
 <button id="exitMember" aria-label="닫기">×</button>
 <h2 id="memberTitle">로그인</h2>
 <p id="memberMessage" role="status"></p>
+<div id="myPage" hidden>
+<div class="wallet">
+<div class="line"><strong id="planName"></strong><span id="planEnd"></span></div>
+<div class="walletStats"><div>사용 가능<b id="remaining"></b></div><div>이번 달 사용<b id="monthUsed"></b></div></div>
+<progress id="planProgress" hidden></progress><div id="balanceDetail"></div>
+</div>
+<div class="memberActions"><button id="seePlans">이용권 보기</button><button id="editProfile">회원정보 수정</button></div>
+<details id="historyBox" open><summary>이용 내역 · 최근 20건</summary><div id="historyRows"></div></details>
+<div id="settingsBox" hidden>
+<label>표시 이름<input id="displayName" maxlength="30" autocomplete="nickname"></label>
+<button id="saveName">이름 저장</button>
+<button id="changePassword">비밀번호 변경</button>
+<details id="leaveBox"><summary>회원 탈퇴</summary>
+<p>계정과 무료 이용권, 이용 내역, 저장 문제가 삭제되며 복구할 수 없습니다. 결제 이력이나 유효한 구독이 있으면 운영자 확인이 필요합니다.</p>
+<label>현재 비밀번호<input id="leavePassword" type="password" autocomplete="current-password"></label>
+<label>확인 문구<input id="leaveText" placeholder="회원탈퇴" autocomplete="off"></label>
+<button id="leaveAccount">영구 탈퇴</button></details>
+</div>
+</div>
 <div id="privacyNote"><a href="/privacy" target="_blank" rel="noopener">개인정보 처리 안내 ↗</a> · <a href="/terms" target="_blank" rel="noopener">이용약관 ↗</a></div>
 <form id="memberForm" method="dialog">
 <label id="emailRow">이메일<input required type="email" id="memberEmail" autocomplete="email" placeholder="name@example.com"></label>
@@ -71,5 +90,5 @@
 </form>
 <div id="memberLinks"></div>
 </dialog>
-<script src="account.js"></script>
-<script src="studio.js?v=exam2"></script></html>
+<script src="account.js?v=member1"></script>
+<script src="studio.js?v=member1"></script></html>

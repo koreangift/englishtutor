@@ -91,3 +91,23 @@
 #audit textarea{display:block;width:100%;font:inherit;min-height:68px;margin:6px 0 12px}
 #audit button{border-radius:10px;background:#2059ed;color:white;padding:10px}
 @media print{#audit,#output.hold{display:none!important}}
+#member:has(#myPage:not([hidden])){max-width:540px;width:min(540px,94vw);max-height:90dvh;overflow:auto}
+#member [hidden]{display:none!important}
+#memberMessage{font-size:14px;line-height:1.65;color:#486080}
+.wallet{background:linear-gradient(125deg,#183ea8,#2868ea);color:white;border-radius:16px;padding:20px}
+.wallet .line{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:0;border:0;color:white;padding:0}
+#planEnd,#balanceDetail{font-size:13px;color:#e3eeff;white-space:pre-line;line-height:1.6}
+.walletStats{display:grid;grid-template-columns:1fr 1fr;margin:22px 0 14px;font-size:14px}
+.walletStats b{display:block;font-size:clamp(20px,5vw,28px);margin-top:4px;overflow-wrap:anywhere}
+#planProgress{width:100%;accent-color:#8df3db}
+.memberActions{display:flex;gap:10px;margin:16px 0}
+.memberActions button,#settingsBox button{background:#edf3ff;color:#184fbd;font-weight:700;border-radius:10px;padding:12px;flex:1;font-size:14px}
+#seePlans{background:#2059ed;color:white}
+#myPage summary{font-size:14px;cursor:pointer;font-weight:bold;padding:10px 0}
+#historyRows{max-height:185px;overflow:auto;font-size:14px}
+#historyRows .line{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #e5ebf5;margin:0;font-size:13px}
+#settingsBox label{display:block;border:0;padding:0;margin:12px 0;font-size:14px}
+#settingsBox input{display:block;width:100%;height:42px;border:1px solid #bdcce2;border-radius:9px;margin-top:6px;padding:10px;font:inherit}
+#leaveBox{margin-top:18px;font-size:14px}
+#leaveBox summary,#leaveBox button{color:#ac243d}
+@media(max-width:480px){#member{padding:18px}.wallet{padding:15px}.memberActions button{padding:10px 5px}}
