@@ -16,6 +16,8 @@ nav{gap:clamp(10px,1.9vw,28px);flex-wrap:wrap;height:auto;min-height:76px;paddin
 .vault p{margin:12px 0}
 #storeNotice,#locationNotice{padding:12px;background:#eff5ff;border-radius:10px}
 .vaultFilters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 12px}
+.vault input,.vault select{width:100%;height:42px;margin:0}
+.vaultBar #locationChoice{width:auto}
 #archiveSearch{grid-column:span 2}
 #archiveList{margin-top:12px}
 .vaultItem{border-top:1px solid #dde7f4;padding:16px 0;margin:0}
