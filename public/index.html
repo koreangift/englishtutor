@@ -3,8 +3,9 @@
 <title>English Tutor · 영어 변형문제 만들기</title>
 <link rel="stylesheet" href="studio.css?v=member1">
 <link rel="stylesheet" href="paper.css?v=1">
+<link rel="stylesheet" href="archive.css?v=1">
 <header><nav><a class="brand" href="index.html"><svg width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#225af3"/><path d="M7 10q6-1 10 3v15q-4-4-10-3M29 10q-6-1-10 3v15q4-4 10-3" fill="white"/></svg>English Tutor</a>
-<a class="active" href="#workspace">문제 만들기</a><a href="library.html#library">자료실</a><button id="price">요금제</button><button id="guide">ⓘ　사용 가이드</button><button id="account">로그인 / 회원가입</button></nav></header>
+<a class="active" href="#workspace">문제 만들기</a><button id="archiveOpen">내 문제 보관함</button><a href="library.html#library">자료실</a><button id="price">요금제</button><button id="guide">ⓘ　사용 가이드</button><button id="account">로그인 / 회원가입</button></nav></header>
 <main>
 <div class="hero">
 <div><b class="tag">ENGLISH WORKSHEET STUDIO</b>
@@ -70,7 +71,7 @@
 <div class="walletStats"><div>사용 가능<b id="remaining"></b></div><div>이번 달 사용<b id="monthUsed"></b></div></div>
 <progress id="planProgress" hidden></progress><div id="balanceDetail"></div>
 </div>
-<div class="memberActions"><button id="seePlans">이용권 보기</button><button id="editProfile">회원정보 수정</button></div>
+<div class="memberActions"><button id="seePlans">이용권 보기</button><button id="myPapers">내 보관함</button><button id="editProfile">회원정보 수정</button></div>
 <details id="historyBox" open><summary>이용 내역 · 최근 20건</summary><div id="historyRows"></div></details>
 <div id="settingsBox" hidden>
 <label>표시 이름<input id="displayName" maxlength="30" autocomplete="nickname"></label>
@@ -92,7 +93,7 @@
 <div id="memberLinks"></div>
 </dialog>
 <dialog id="paper" aria-labelledby="paperTitle">
-<div class="paperHead"><h2 id="paperTitle">시험지 편집</h2><button id="paperClose" aria-label="시험지 편집 닫기">닫기 ×</button></div>
+<div class="paperHead"><h2 id="paperTitle">시험지 편집</h2><button id="archiveSave">보관함에 저장</button><button id="paperClose" aria-label="시험지 편집 닫기">닫기 ×</button></div>
 <div class="paperLayout">
 <div class="paperControls">
 <fieldset><legend>시험지 디자인</legend>
@@ -114,6 +115,30 @@
 <div class="paperFoot"><span id="paperMsg" role="status"></span><button id="paperCopy">한글용 복사</button><button id="paperWord">Word 저장</button><button id="paperPdf">PDF 저장</button><button id="paperPrint">인쇄</button></div>
 <textarea id="paperText" readonly hidden aria-label="복사용 시험지 텍스트"></textarea>
 </dialog>
-<script src="account.js?v=member1"></script>
-<script src="paper.js?v=2"></script>
+<dialog id="archive" class="vault" aria-labelledby="archiveTitle">
+<div class="vaultBar"><h2 id="archiveTitle">내 문제 보관함</h2><button id="archiveClose">닫기 ×</button></div>
+<div class="vaultBar"><select id="locationChoice" aria-label="저장 위치"><option value="cloud">회원 계정</option><option value="local">이 브라우저</option></select><button id="archiveRefresh">새로고침</button></div>
+<p id="locationNotice"></p>
+<div class="vaultFilters">
+<input type="search" id="archiveSearch" placeholder="제목 · 폴더 검색" aria-label="제목 또는 폴더">
+<select id="archiveFolder" aria-label="폴더"></select>
+<select id="archiveGrade" aria-label="학년"><option value="">전체 학년</option></select>
+<select id="archiveLevel" aria-label="난이도"><option value="">전체 난이도</option></select>
+<input type="date" id="archiveDate" aria-label="저장일" title="처음 저장한 날짜">
+<button id="onlyStars" aria-pressed="false">☆ 즐겨찾기</button><button id="archiveClear">필터 초기화</button>
+</div>
+<div id="archiveStatus" role="status"></div><div id="archiveList"></div>
+</dialog>
+<dialog id="saveSheet" class="vault" aria-labelledby="saveTitle">
+<form id="saveForm">
+<div class="vaultBar"><h2 id="saveTitle">시험지 저장</h2><button type="button" id="cancelSave">취소</button></div>
+<label>시험지 제목<input id="saveNamePaper" required maxlength="60"></label>
+<label>폴더<input id="saveFolder" list="knownFolders" maxlength="30" placeholder="새 폴더명을 입력하거나 기존 폴더 선택"></label>
+<datalist id="knownFolders"></datalist>
+<p id="storeNotice"></p><p id="saveStatus" role="status"></p>
+<div class="vaultBar"><button type="button" id="saveCopy">사본 저장</button><button id="commitSave" type="submit">저장</button></div>
+</form></dialog>
+<script src="account.js?v=archive1"></script>
+<script src="archive.js?v=1"></script>
+<script src="paper.js?v=archive1"></script>
 <script src="studio.js?v=paper1"></script></html>

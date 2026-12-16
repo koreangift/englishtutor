@@ -44,9 +44,10 @@
     sessionStorage.removeItem(storageKey);
     button.textContent = '로그인 / 회원가입';
   }
-  async function api(path, method='GET', data, auth='') {
+  async function api(path, method='GET', data, auth='',extra={}) {
     const headers = {apikey,'Content-Type':'application/json'};
     if(auth) headers.Authorization = 'Bearer '+auth;
+    Object.assign(headers,extra);
     const response = await fetch(base+path,{headers,method,body:JSON.stringify(data),cache:'no-store',signal:AbortSignal.timeout(15000)});
     if(!response.ok) {
       const error = new Error();
@@ -144,6 +145,16 @@
     });
   };
   globalThis.etMember={
+    archiveUser(){
+      if(busy)throw Error('로그인 확인 중입니다. 잠시 후 다시 시도하세요.');
+      return user?.id||null;
+    },
+    async papers(owner,query,method='GET',data){
+      if(!owner||owner!==user?.id||!token)throw Error('다시 로그인해 주세요.');
+      const result=await api('/rest/v1/et_papers?'+query,method,data,token,{Prefer:'return=representation'});
+      if(user?.id!==owner)throw Error('계정이 변경되었습니다.');
+      return result;
+    },
     async check(access,n){
       if(token!==access||!user)throw Error('다시 로그인하세요.');
       const w=await rpc('wallet',{},access);

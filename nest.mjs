@@ -45,7 +45,7 @@ route(Post, 'api/materials', 'upload', true);
 route(Get, 'api/materials/:id/download', 'download', true);
 route(Delete, 'api/materials/:id', 'remove', true);
 route(Get, ['/', 'index.html', 'library.html', 'privacy', 'copyright', 'terms',
-  'account.js', 'studio.js', 'studio.css', 'paper.js', 'paper.css', 'style.css', 'app.js'], 'page', true);
+  'account.js', 'studio.js', 'studio.css', 'paper.js', 'paper.css','archive.js','archive.css', 'style.css', 'app.js'], 'page', true);
 
 class AppModule {}
 Module({ controllers: [SiteController], providers: [LibraryService] })(AppModule);

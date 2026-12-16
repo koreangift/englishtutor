@@ -189,6 +189,29 @@ const el=id=>document.getElementById(id),panel=el('paper'),canvas=el('paperCanva
 const msg=t=>{el('paperMsg').textContent=t};
 const make=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node};
 let original=[],rows=[],design='A',index=0,logo=null,logoVersion=0,loading=false,timer;
+let source=null,prior=null,savedGrade,savedLevel,dirty=false;
+function applySettings(s){
+ design=s.theme;logo=s.logo;logoVersion++;loading=false;
+ for(const b of el('themes').children)b.ariaPressed=String(b.dataset.theme===design);
+ for(const [id,key] of Object.entries({paperName:'title',paperSchool:'school',paperCols:'cols',paperSize:'size',paperMode:'mode'}))el(id).value=s[key];
+ el('paperStudent').checked=s.student;el('clearLogo').hidden=!logo;
+}
+function markEdited(){dirty=true}
+panel.addEventListener('input',markEdited);
+panel.addEventListener('click',e=>{
+ if(e.target.closest('#themes,.moveRow,#undoPaper,#clearLogo'))markEdited();
+});
+panel.oncancel=e=>{if(prior&&dirty&&!confirm('저장하지 않은 변경 사항을 닫을까요?'))e.preventDefault()};
+panel.onclose=()=>{
+ if(!prior)return;
+ clearTimeout(timer);
+ const back=prior;prior=null;
+ original=back.original;rows=back.settings.rows;index=back.index;source=back.source;
+ savedGrade=back.grade;savedLevel=back.level;dirty=back.dirty;
+ applySettings(back.settings);
+ el('paperList').replaceChildren();el('paperText').value='';canvas.width=1;
+ el('paperTitle').textContent='시험지 편집';
+};
 function settings(){
  return {theme:design,rows,logo,cols:Number(el('paperCols').value),size:Number(el('paperSize').value),mode:el('paperMode').value,
   title:el('paperName').value.trim()||'영어 실전 문제지',school:el('paperSchool').value.trim(),student:el('paperStudent').checked};
@@ -235,22 +258,39 @@ function editList(){
  refresh();
 }
 function restore(){
- rows=original.map(q=>({...q,score:Math.floor(100/original.length)}));
- rows.forEach((q,i)=>{if(i<100%rows.length)q.score++});
+ rows=original.map((q,i)=>({...q,score:q.score??(Math.floor(100/original.length)+(i<100%original.length?1:0))}));
  index=0;editList();
 }
 globalThis.Paper={
  reset(items){
   if(panel.open)panel.close();
-  original=items.map(x=>({...x}));rows=[];
+  original=items.map(x=>({...x}));rows=[];source=null;dirty=false;
+  savedGrade=el('grade').value;savedLevel=el('level').value;
  },
  open(){
   if(!original.length)return;
-  if(!rows.length){el('paperMode').value='student';restore()}else refresh();
+  if(!rows.length){el('paperMode').value='student';restore()}else editList();
+  panel.showModal();
+ },
+ async loadSaved(record,owner){
+  const s=record.payload;
+  let restored=null;
+  if(s.logo){
+   const image=new Image();image.src=s.logo;await image.decode();
+   const f=Math.min(52/image.width,40/image.height);
+   restored={image,w:f*image.width,h:f*image.height,png:binary(s.logo)};
+  }
+  if(!el('archive').open||panel.open)return;
+  prior={original,settings:settings(),index,source,grade:savedGrade,level:savedLevel,dirty};
+  source={record,owner};savedGrade=record.grade;savedLevel=record.level;
+  original=s.rows.map(q=>({...q}));dirty=false;
+  applySettings({...s,title:record.title,logo:restored});
+  el('paperTitle').textContent='보관함 · 편집';
+  restore();
   panel.showModal();
  }
 };
-el('paperClose').onclick=()=>panel.close();
+el('paperClose').onclick=()=>{if(!prior||!dirty||confirm('저장하지 않은 변경 사항을 닫을까요?'))panel.close()};
 el('undoPaper').onclick=()=>{if(confirm('수정한 문항과 배점을 초기화할까요?'))restore()};
 el('paperNext').onclick=()=>{index++;refresh()};
 el('paperPrev').onclick=()=>{index--;refresh()};
@@ -287,7 +327,7 @@ function output(fn){
  return async()=>{
   clearTimeout(timer);
   if(loading)return msg('로고를 불러오는 중입니다.');
-  if(el('output').hidden||el('print').hidden||el('output').classList.contains('hold'))return msg('검수를 먼저 완료하세요.');
+  if(!prior&&(el('output').hidden||el('print').hidden||el('output').classList.contains('hold')))return msg('검수를 먼저 완료하세요.');
   for(const field of el('paperList').querySelectorAll('input,textarea')){
    if(!field.validity.valid||!field.value.trim()){
     field.closest('details').open=true;field.focus();return msg('빈칸과 배점을 확인하세요. 배점은 0~100점, 소수 첫째 자리까지 가능합니다.');
@@ -298,6 +338,18 @@ function output(fn){
   }catch{msg('내보내지 못했습니다. 문항 수를 줄여 다시 시도하세요.')}
  };
 }
+el('archiveSave').onclick=output(s=>{
+ const {title,logo,...payload}=s;
+ try{
+  globalThis.Archive.save({...payload,version:1,logo:logo?logo.image.src||logo.image.toDataURL():null},
+   title,savedGrade,savedLevel,source,(record,owner)=>{
+    source={record,owner};el('paperName').value=record.title;dirty=false;
+    if(prior)original=rows.map(q=>({...q}));
+    refresh();msg('보관함에 저장했습니다.');
+    if(prior)el('archiveRefresh').click();
+   });
+ }catch(e){msg(e.message)}
+});
 el('paperCopy').onclick=output(async s=>{
  const text=asText(s);
  try{await navigator.clipboard.writeText(text);msg('텍스트 복사 완료 · 한글에서 붙여넣으세요.')}

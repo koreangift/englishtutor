@@ -46,7 +46,7 @@
       "dest": "/public/index.html"
     },
     {
-      "src": "/(app.js|style.css|index.html|library.html|studio.js|account.js|studio.css|paper.js|paper.css)",
+      "src": "/(app.js|style.css|index.html|library.html|studio.js|account.js|studio.css|paper.js|paper.css|archive.js|archive.css)",
       "dest": "/public/$1"
     }
   ]
