@@ -7,7 +7,7 @@
 Node.js 22에서 이 폴더를 터미널로 열고 실행하세요.
 
 ```sh
-npm install
+npm ci
 npm start
 ```
 
@@ -26,9 +26,15 @@ npm start
 
 인터넷 배포는 별도로 필요합니다.
 
+## NestJS 구성
+
+로컬에서는 main.mjs가 서버를 시작합니다. Vercel에서는 api/index.mjs가 nest.mjs의 앱 인스턴스를 재사용합니다. /api/health 응답에서 앱 이름과 상태를 확인할 수 있습니다. 업로드 크기 검증을 유지하기 위해 기존 요청 스트림 처리를 사용합니다.
+
+배포 전 Supabase의 인증 URL 설정에서 실제 서비스 주소를 확인하세요. 로컬 테스트 주소는 http://localhost:3000 입니다. 회원 인증은 브라우저용 공개 키를 통해 Supabase에 직접 요청합니다. 무료 미리보기는 잔여량을 차감하지 않습니다.
+
 ## Vercel 배포
 
-저장소 루트의 `vercel.json`이 정적 페이지와 Node.js API를 각각 배포합니다. 홈페이지 표시에는 저장소 연결이 필요하지 않습니다. 파일을 업로드하려면 다음 설정이 필요합니다.
+저장소 루트의 `vercel.json`이 정적 페이지와 NestJS 11 API를 각각 배포합니다. 홈페이지 표시에는 저장소 연결이 필요하지 않습니다. 파일을 업로드하려면 다음 설정이 필요합니다.
 
 1. Vercel의 englishtutor 프로젝트에서 Storage → Create Database → Blob을 선택합니다.
 2. **Private** 저장소를 만들고 프로젝트의 Production 환경에 연결합니다.

@@ -1,4 +1,4 @@
-import http from 'node:http';
+
 import {readFile} from 'node:fs/promises';
 import {randomUUID,createHash,timingSafeEqual} from 'node:crypto';
 import path from 'node:path';
@@ -10,15 +10,17 @@ const send=(res,status,obj)=>{res.writeHead(status,{'Content-Type':'application/
 const authenticated=req=>{const supplied=(req.headers?.authorization||'').replace(/^Bearer /,'');return adminReady&&timingSafeEqual(createHash('sha256').update(supplied).digest(),createHash('sha256').update(process.env.ADMIN_TOKEN).digest())};
 const publicRecord=r=>Object.fromEntries(['id','title','category','grade','description','filename','size','createdAt','source','credit','usage'].map(k=>[k,r[k]]));
 const reviewed=r=>r.policyVersion===POLICY_VERSION&&r.rightsConfirmed===true&&r.privacyConfirmed===true;
+export const siteConfig = () => ({maxFileSize,storageReady,legalReady,adminReady,uploadsEnabled:storageReady&&legalReady&&adminReady,operator:{name:operator.name,email:operator.email},policyVersion:POLICY_VERSION});
+export const publicMaterials = async () => (legalReady?(await listMaterials()).filter(reviewed).map(publicRecord):[]);
 export default async function handler(req,res){
  try{
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Cache-Control','no-store');
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   const url=new URL(req.url,'http://localhost');
   if(req.method==='GET'&&['/privacy','/terms','/copyright'].includes(url.pathname)){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(policyPage(url.pathname.slice(1)))}
-  if(req.method==='GET'&&url.pathname==='/api/config')return send(res,200,{maxFileSize,storageReady,legalReady,adminReady,uploadsEnabled:storageReady&&legalReady&&adminReady,operator:{name:operator.name,email:operator.email},policyVersion:POLICY_VERSION});
+  if(req.method==='GET'&&url.pathname==='/api/config')return send(res,200,siteConfig());
   if(req.method==='GET'&&url.pathname==='/api/admin/materials'){if(!authenticated(req))return send(res,401,{error:'관리자 인증이 필요합니다.'});return send(res,200,(await listMaterials()).map(r=>({...publicRecord(r),reviewed:reviewed(r)})))}
-  if(req.method==='GET'&&url.pathname==='/api/materials'){return send(res,200,legalReady?(await listMaterials()).filter(reviewed).map(publicRecord):[])}
+  if(req.method==='GET'&&url.pathname==='/api/materials'){return send(res,200,await publicMaterials())}
   if(req.method==='POST'&&url.pathname==='/api/materials'){
    if(!authenticated(req))return send(res,401,{error:'자료 등록은 관리자만 할 수 있습니다.'});
    if(!legalReady)return send(res,503,{error:'운영자 및 개인정보 처리 내역 설정 후 자료를 등록할 수 있습니다.'});
@@ -45,8 +47,7 @@ export default async function handler(req,res){
   if(req.method==='GET'&&match){if(!legalReady)return send(res,503,{error:'자료 공개 준비 중입니다.'});const metadata=(await listMaterials()).find(r=>r.id===match[1]);if(!metadata||!reviewed(metadata))return send(res,404,{error:'공개 중인 자료를 찾을 수 없습니다.'});const result=await downloadMaterial(match[1]);if(!result)return send(res,404,{error:'자료를 찾을 수 없습니다.'});const {item,bytes}=result;res.writeHead(200,{'Content-Type':'application/octet-stream','Content-Disposition':`attachment; filename*=UTF-8''${encodeURIComponent(item.filename)}`,'X-Content-Type-Options':'nosniff'});return res.end(bytes)}
   const deletion=url.pathname.match(/^\/api\/materials\/([a-f0-9-]+)$/);
   if(req.method==='DELETE'&&deletion){if(!authenticated(req))return send(res,401,{error:'관리자 인증이 필요합니다.'});const removed=await deleteMaterial(deletion[1]);return send(res,removed?200:404,removed?{deleted:true}:{error:'자료를 찾을 수 없습니다.'})}
-  if(req.method==='GET'&&['/','/app.js','/style.css'].includes(url.pathname)){const file=url.pathname==='/'?'index.html':url.pathname.slice(1);res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8','X-Content-Type-Options':'nosniff'});return res.end(await readFile(path.join(root,'public',file)))}
+  if(req.method==='GET'&&['/','/app.js','/style.css','/index.html','/library.html','/studio.css','/studio.js'].includes(url.pathname)){const file=url.pathname==='/'?'index.html':url.pathname.slice(1);res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8','X-Content-Type-Options':'nosniff'});return res.end(await readFile(path.join(root,'public',file)))}
   send(res,404,{error:'페이지를 찾을 수 없습니다.'});
  }catch(e){console.error('Request failed:',e.code||e.status||'internal');if(!res.headersSent)send(res,e.status||500,{error:e.status===503?e.message:'처리 중 오류가 발생했습니다. 다시 시도해 주세요.'});else res.end()}
 }
-if(!process.env.VERCEL&&process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))http.createServer(handler).listen(Number(process.env.PORT)||3000,process.env.HOST||'127.0.0.1',()=>console.log('English Tutor: http://127.0.0.1:'+(process.env.PORT||3000)));
