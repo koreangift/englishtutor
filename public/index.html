@@ -2,6 +2,7 @@
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>English Tutor · 영어 변형문제 만들기</title>
 <link rel="stylesheet" href="studio.css?v=member1">
+<link rel="stylesheet" href="paper.css?v=1">
 <header><nav><a class="brand" href="index.html"><svg width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#225af3"/><path d="M7 10q6-1 10 3v15q-4-4-10-3M29 10q-6-1-10 3v15q4-4 10-3" fill="white"/></svg>English Tutor</a>
 <a class="active" href="#workspace">문제 만들기</a><a href="library.html#library">자료실</a><button id="price">요금제</button><button id="guide">ⓘ　사용 가이드</button><button id="account">로그인 / 회원가입</button></nav></header>
 <main>
@@ -41,7 +42,7 @@
 <button id="make">✦　문제 만들기</button>
 <small id="status" role="status">무료 미리보기 · AI 연결 전이라 기본 유형만 제공해요.</small></section>
 </div>
-<div id="output" hidden><div class="line"><h2>문제지 미리보기</h2><button id="answers">정답 보기</button><button id="print">인쇄 / PDF</button></div><p id="settings"></p>
+<div id="output" hidden><div class="line"><h2>문제지 미리보기</h2><button id="answers">정답 보기</button><button id="print">시험지 편집 · 다운로드</button></div><p id="settings"></p>
 <div id="task" hidden>
 <h3>심화 문제 만들기</h3>
 <button id="localAI" hidden>이 기기에서 AI 출제하기 (실험 기능)</button>
@@ -90,5 +91,29 @@
 </form>
 <div id="memberLinks"></div>
 </dialog>
+<dialog id="paper" aria-labelledby="paperTitle">
+<div class="paperHead"><h2 id="paperTitle">시험지 편집</h2><button id="paperClose" aria-label="시험지 편집 닫기">닫기 ×</button></div>
+<div class="paperLayout">
+<div class="paperControls">
+<fieldset><legend>시험지 디자인</legend>
+<div id="themes"><button data-theme="A" aria-pressed="true">A · 내신</button><button data-theme="B" aria-pressed="false">B · 수능</button><button data-theme="C" aria-pressed="false">C · 학원</button></div></fieldset>
+<label>출력 내용<select id="paperMode"><option value="student">학생용 문제지</option><option value="teacher">교사용 문제지</option><option value="key">정답 및 해설지</option></select></label>
+<label>시험지 제목<input id="paperName" value="영어 실전 문제지" maxlength="60"></label>
+<label>학교 · 학원명<input id="paperSchool" placeholder="기관명 입력 (선택)" maxlength="36"></label>
+<div class="paperPair"><label>단 구성<select id="paperCols"><option value="2">2단</option><option value="1">1단</option></select></label>
+<label>본문 크기<select id="paperSize"><option>9</option><option>10</option><option selected>11</option><option>12</option><option>13</option><option>14</option></select></label></div>
+<label class="paperCheck"><input type="checkbox" id="paperStudent" checked>학년 · 반 · 이름 · 점수란 표시</label>
+<div class="paperPair"><label class="logoLabel">로고 선택<input id="paperLogo" type="file" accept="image/png,image/jpeg,image/webp"></label><button id="clearLogo" hidden>로고 삭제</button></div>
+<div class="paperHead"><strong id="paperTotal"></strong><button id="undoPaper">원본으로 복원</button></div>
+<small>문항을 열어 내용과 배점을 수정하세요. 새 문제를 생성하면 편집본이 초기화됩니다.</small>
+<div id="paperList"></div>
+</div>
+<div class="paperStage"><div class="paperNav"><button id="paperPrev" aria-label="이전 페이지">‹</button><span id="pageCount"></span><button id="paperNext" aria-label="다음 페이지">›</button></div>
+<canvas id="paperCanvas" aria-label="A4 시험지 미리보기"></canvas></div>
+</div>
+<div class="paperFoot"><span id="paperMsg" role="status"></span><button id="paperCopy">한글용 복사</button><button id="paperWord">Word 저장</button><button id="paperPdf">PDF 저장</button><button id="paperPrint">인쇄</button></div>
+<textarea id="paperText" readonly hidden aria-label="복사용 시험지 텍스트"></textarea>
+</dialog>
 <script src="account.js?v=member1"></script>
-<script src="studio.js?v=member1"></script></html>
+<script src="paper.js?v=1"></script>
+<script src="studio.js?v=paper1"></script></html>

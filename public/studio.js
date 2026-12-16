@@ -195,12 +195,13 @@ $('make').onclick=()=>{
  $('status').textContent=specs.length?'아래에서 심화 문제 출제를 완료하세요.':'원문 기준 초안입니다. 정답과 문맥을 확인하세요.';$('status').className='';$('output').hidden=false;$('output').scrollIntoView()
 };
 function renderExam(qs){
+ globalThis.Paper?.reset(qs);
  $('answers').hidden=$('print').hidden=!qs.length;
  $('items').replaceChildren();$('answers').textContent='정답 보기';
  qs.forEach((q,i)=>{const a=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p');h.textContent=(i+1)+'. '+q.ask;p.textContent='정답  '+q.answer+'\n'+q.why;p.hidden=true;a.append(h,q.body,p);$('items').append(a)});
 }
 $('answers').onclick=()=>document.querySelectorAll('article p').forEach(p=>{p.hidden=!p.hidden;$('answers').textContent=p.hidden?'정답 보기':'정답 숨기기'});
-$('print').onclick=()=>window.print();
+$('print').onclick=()=>{if(!$('print').hidden&&!$('output').classList.contains('hold'))globalThis.Paper.open()};
 function show(title,text){
  const h=document.createElement('h2'),p=document.createElement('p');h.textContent=title;p.textContent=text;$('info').replaceChildren(h,p);document.querySelector('dialog').showModal()
 }
