@@ -36,6 +36,12 @@ test('long passages flow across columns and pages without losing text',()=>{
   assert.ok(pages.flat().every(o=>!o.txt||o.y<800));
  }
 });
+test('a short two-column paper starts the second question at the right',()=>{
+ const [page]=paper.layout({...settings,theme:'A',mode:'student',rows:[...rows,...rows]},{measureText:t=>({width:t.length*5})});
+ const [left,right]=page.filter(o=>o.first);
+ assert.ok(left.x<right.x);
+ assert.equal(left.y,right.y);
+});
 test('PDF xref points to each object',async()=>{
  const data=Buffer.from(await paper.pdf(3,()=>({width:1,height:1,data:new Uint8Array([255,216,255,217])})).arrayBuffer()).toString('latin1');
  const start=Number(data.split('startxref\n')[1].split('\n')[0]);

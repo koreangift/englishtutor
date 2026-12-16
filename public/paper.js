@@ -29,7 +29,7 @@ function font(s,size,bold){
 }
 function wrap(ctx,text,max){
  const lines=[];
- for(const para of text.split(/\r?\n/)){
+ for(const para of text.replace(/\[ +([^\n]+?) +\]/g,'[$1]').split(/\r?\n/)){
   let line='';
   for(const part of para.match(/\S+|\s+/gu)||[]){
    if(ctx.measureText(line+part).width<=max){line+=part;continue}
@@ -80,10 +80,20 @@ function layout(s,ctx){
   if(y>top&&y+height>end&&(height<=end-top||end-y<Math.min(height,105)))advance();
   for(const l of lines){
    if(y+l.height>end)advance();
-   page.push({...l,x:M+col*(colW+gap),y:y+l.size,limit:colW});
+   page.push({...l,first:l===lines[0],x:M+col*(colW+gap),y:y+l.size,limit:colW});
    y+=l.height;
   }
   y+=11;
+ }
+ // Balance the last sheet only when the right column would otherwise be blank.
+ if(s.cols===2&&col===0){
+  const starts=page.filter(o=>o.first&&o.y>top+s.size);
+  const middle=(top+y-11)/2;
+  const split=starts.sort((a,b)=>Math.abs(a.y-middle)-Math.abs(b.y-middle))[0];
+  if(split){
+   const delta=split.y-top-s.size;
+   for(const op of page.slice(page.indexOf(split))){op.x+=colW+gap;op.y-=delta}
+  }
  }
  return pages;
 }
