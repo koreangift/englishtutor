@@ -24,15 +24,23 @@
 <div id="workspace">
 <section><div class="line"><h2><i>1</i>영어 지문 입력</h2><button id="sample">＋ 예시 지문</button></div>
 <div class="entry"><textarea id="source" aria-label="영어 지문" placeholder="영어 지문을 여기에 붙여넣으세요."></textarea><div class="line"><small id="count"></small><button id="clear">지우기</button></div></div>
-<p class="note">ⓘ　직접 작성했거나 사용 권한이 있는 지문을 입력해 주세요.</p></section>
-<section><div class="line"><h2><i>2</i>문제 유형 선택</h2><button id="all">전체 선택</button></div>
+<p class="note">ⓘ　직접 작성했거나 사용 권한이 있는 지문을 입력해 주세요.</p>
+<div class="levels">
+<label>학년<select id="grade"><option>중1</option><option>중2</option><option>중3</option><option selected>고1</option><option>고2</option><option>고3</option></select></label>
+<label>난이도<select id="level"><option>하</option><option selected>중</option><option>상</option><option>최상</option></select></label>
+</div><small>학년과 난이도에 따라 기본 문제의 출제 순위와 힌트가 달라져요.</small>
+<details id="extra"><summary>심화 유형 12가지 <span id="selected"></span></summary>
+<p class="note">심화 유형은 AI 출제 요청문을 만듭니다. 자동 전송이나 AI 호출은 없습니다.</p>
+<div id="advanced"></div><button id="resetExtra">심화 선택 해제</button></details></section>
+<section><div class="line"><h2><i>2</i>기본 문제</h2><button id="all">전체 선택</button></div>
+<p class="note">바로 생성 · 3가지 유형과 단어 빈칸 연습</p>
 <div id="types"></div>
 <div class="line"><strong>총 문제 수</strong><b id="amount"></b></div>
 <div class="estimate" aria-live="polite" aria-atomic="true"><div class="line"><strong>예상 결제금액</strong><b id="cost">—</b></div><small>일반회원 기준 · 1문제 100원 · 실제 결제 없음</small></div>
 <button id="make">✦　문제 만들기</button>
 <small id="status" role="status">무료 미리보기 · AI 연결 전이라 기본 유형만 제공해요.</small></section>
 </div>
-<div id="output" hidden><div class="line"><h2>문제지 미리보기</h2><button id="answers">정답 보기</button><button id="print">인쇄 / PDF</button></div><div id="items"></div></div>
+<div id="output" hidden><div class="line"><h2>문제지 미리보기</h2><button id="answers">정답 보기</button><button id="print">인쇄 / PDF</button></div><p id="settings"></p><div id="task" hidden><h3>심화 문제 출제 요청문</h3><p>외부 AI에 제공할 권한이 있는 지문만 복사하세요. 아래 요청문을 ChatGPT에 붙여 넣으면 됩니다.</p><textarea aria-label="심화 문제 출제 요청문" id="requestText" readonly></textarea><button id="copyTask">요청문 복사</button></div><div id="items"></div></div>
 <footer>© English Tutor <a href="/privacy">개인정보 처리 안내</a><a href="/terms">이용약관</a><a href="/copyright">저작권·신고</a></footer>
 </main>
 <dialog><button id="close" aria-label="닫기">×</button><div id="info"></div></dialog>

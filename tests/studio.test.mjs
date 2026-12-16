@@ -39,5 +39,26 @@ test('sample, selection, generation, answers and clearing',()=>{
  set(0,0);assert.equal(get('cost').textContent,'800원');get('make').onclick();assert.equal(get('items').children.length,8);
  set(0,5);assert.equal(get('cost').textContent,'—');get('make').onclick();assert.match(get('status').textContent,/최대 4/);
  set(0,1.5);assert.match(get('status').textContent,/정수/);
- set(0,1);rows[0][0].onclick();assert.equal(get('amount').textContent,'8문제'); get('clear').onclick();assert.equal(get('output').hidden,true);
+ set(0,1);rows[0][0].onclick();assert.equal(get('amount').textContent,'8문제');
+ const more=get('advanced').children.map(r=>r.children[1].children[1]);
+ assert.equal(more.length,12);
+ for(const input of more){input.value='1';input.oninput()}
+ assert.equal(get('amount').textContent,'20문제');
+ assert.equal(get('cost').textContent,'2,000원');
+ for(const grade of ['중1','중2','중3','고1','고2','고3']){
+   for(const level of ['하','중','상','최상']){
+     get('grade').value=grade;get('level').value=level;get('level').onchange();
+     get('make').onclick();
+     const prompt=get('requestText').value;
+     assert.ok(prompt.includes(grade+' 영어, 난이도 '+level));
+     assert.ok(prompt.includes('빈칸 추론 1문제')&&prompt.includes('조건부 영작 1문제'));
+     assert.equal(get('items').children.length,8);
+     assert.equal(get('items').children[0].children[1].includes('힌트 ·'),level==='하');
+   }
+ }
+ get('all').onclick();get('all').onclick();get('make').onclick();
+ assert.equal(get('items').children.length,0);
+ assert.equal(get('task').hidden,false);
+ get('resetExtra').onclick();assert.equal(get('amount').textContent,'0문제');
+ get('clear').onclick();assert.equal(get('output').hidden,true);
 });
