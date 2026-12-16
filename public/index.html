@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>English Tutor · 영어 변형문제 만들기</title>
-<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="studio.css?v=quick2">
 <header><nav><a class="brand" href="index.html"><svg width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#225af3"/><path d="M7 10q6-1 10 3v15q-4-4-10-3M29 10q-6-1-10 3v15q4-4 10-3" fill="white"/></svg>English Tutor</a>
 <a class="active" href="#workspace">문제 만들기</a><a href="library.html#library">자료실</a><button id="price">요금제</button><button id="guide">ⓘ　사용 가이드</button><button id="account">로그인 / 회원가입</button></nav></header>
 <main>
@@ -22,6 +22,7 @@
 <g id="half"><path fill="url(#page)" d="M0-32Q-30-60-86-55V31Q-39 26 0 51Z"/><path d="M-70-32q34-1 52 12m-52 2q34-1 52 12m-52 2q34-1 52 12m-52 2q21 0 32 4" stroke="#acc6fc" stroke-width="4" stroke-linecap="round" fill="none"/></g><use href="#half" transform="scale(-1 1)"/></g>
 <path id="star" d="M276 4Q277 29 302 31Q277 32 276 58Q274 32 251 31Q274 29 276 4" fill="#2660fa"/><use href="#star" transform="translate(174 37) scale(.49)"/><use href="#star" transform="translate(-19 13) scale(.42)"/><circle cx="114" cy="129" r="4" fill="#69acff"/></svg></div>
 <div id="workspace">
+<div class="quick"><strong id="quick-title">빠른 선택</strong><div id="presets" role="group" aria-labelledby="quick-title"></div></div>
 <section><div class="line"><h2><i>1</i>영어 지문 입력</h2><button id="sample">＋ 예시 지문</button></div>
 <div class="entry"><textarea id="source" aria-label="영어 지문" placeholder="영어 지문을 여기에 붙여넣으세요."></textarea><div class="line"><small id="count"></small><button id="clear">지우기</button></div></div>
 <p class="note">ⓘ　직접 작성했거나 사용 권한이 있는 지문을 입력해 주세요.</p>
@@ -31,7 +32,6 @@
 </div><small>학년과 난이도에 따라 기본 문제의 출제 순위와 힌트가 달라져요.</small>
 </section>
 <section><div class="line"><h2><i>2</i>문제 유형 선택</h2><button id="reset">전체 해제</button></div>
-<div id="presets" role="group" aria-label="추천 조합"></div>
 <p class="note">유형 이름을 누르면 세부 문항 수를 조절할 수 있어요.</p>
 <div id="types"></div>
 <div class="line"><strong>총 문제 수</strong><b id="amount"></b></div>
@@ -56,4 +56,4 @@
 <div id="memberLinks"></div>
 </dialog>
 <script src="account.js"></script>
-<script src="studio.js"></script></html>
+<script src="studio.js?v=quick2"></script></html>
