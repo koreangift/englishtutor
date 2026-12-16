@@ -61,3 +61,19 @@
 @media(max-width:850px){#workspace:has(details[open]) section+section{position:static}}
 @media(max-width:480px){#extra{padding:10px}#advanced .typeRow{padding:5px;gap:4px}#advanced label{font-size:13px}#advanced .stepper button{width:23px}}
 @media print{#task button{display:none}}
+#presets{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 10px}
+#presets button{font-size:13px;font-weight:700;padding:8px 10px;border-radius:20px;background:#f1f5fc;color:#455979}
+#presets button[aria-pressed=true]{background:#2059ed;color:white}
+#types{margin:14px 0;gap:7px;padding-bottom:15px}
+.category{padding:6px 12px}
+.category>button{font-weight:700;flex:1;text-align:left;min-height:38px}
+.category>button:after{content:'⌄';margin-left:8px;color:#4772bc}
+.category>button[aria-expanded=true]:after{content:'⌃'}
+.subtypes{border-left:2px solid #c6d8fa;margin:6px 0 10px 17px;padding-left:10px}
+.subtypes .typeRow{padding:5px 6px;border-color:transparent;font-size:14px}
+.subtypes small{font-size:11px}
+#workspace{align-items:start}
+#workspace>section:first-child{position:sticky;top:12px}
+#source{min-height:320px}
+@media(max-width:850px){#workspace>section:first-child{position:static}#source{min-height:175px}}
+@media(max-width:500px){.subtypes{margin-left:4px;padding-left:3px}.subtypes .stepper button{width:24px}.subtypes .stepper input{width:36px}.subtypes .typeRow{gap:3px}.category{padding:5px 8px}}

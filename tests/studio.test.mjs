@@ -21,15 +21,36 @@ test('sample, selection, generation, answers and clearing',()=>{
  const nodes={},get=id=>nodes[id]??=new Element();
  const document={getElementById:get,createElement:()=>new Element(),querySelectorAll:()=>get('items').children.map(a=>a.children[2])};
  vm.runInNewContext(readFileSync(new URL('../public/studio.js',import.meta.url),'utf8'),{document});
- get('sample').onclick();get('all').onclick();
+ get('sample').onclick();
+ const groups=get('types').children;
+ assert.equal(groups.length,6);
+ const tabs=get('presets').children;
+ const fields=groups.map(g=>g.children[0].children[2].children[1]);
+ for(const [i,expected] of [[0,[3,2,1,1,1,2]],[1,[1,1,3,2,3,0]],[2,[0,0,0,0,0,10]],[3,[2,2,2,2,1,1]]]){
+   tabs[i].onclick();
+   assert.deepEqual(fields.map(f=>Number(f.value)),expected);
+   assert.equal(get('amount').textContent,'10문제');
+   assert.equal(get('cost').textContent,'1,000원');
+   get('make').onclick();assert.equal(get('output').hidden,false);
+ }
+ const panel=groups[1].children;
+ panel[0].children[1].onclick();assert.equal(panel[1].hidden,false);
+ fields[1].value='4';fields[1].oninput();assert.equal(get('amount').textContent,'12문제');
+ assert.equal(tabs[4].ariaPressed,'true');
+ const allRows=groups.flatMap(g=>g.children[1].children);
+ assert.equal(allRows.length,16);
+ const inputs=allRows.map(r=>r.children[1].children);
+ const rows=['문장 삽입','글의 순서','단어 빈칸','어순 배열'].map(t=>inputs.find(v=>v[1].ariaLabel===t+' 문제 수'));
+ function basic(){get('reset').onclick();for(const r of rows)r[2].onclick()}
+ basic();
  assert.equal(get('amount').textContent,'4문제');
  assert.equal(get('cost').textContent,'400원');
- get('all').onclick();assert.equal(get('cost').textContent,'0원');get('all').onclick();
+ get('reset').onclick();assert.equal(get('cost').textContent,'0원');basic();
  for(let i=0;i<100;i++){
  get('make').onclick();assert.equal(get('items').children.length,4);
  const answers=document.querySelectorAll();assert.ok(answers.every(p=>p.hidden));get('answers').onclick();assert.ok(answers.every(p=>!p.hidden));
  }
- const rows=get('types').children.map(r=>r.children[1].children);
+
  const set=(i,n)=>{rows[i][1].value=String(n);rows[i][1].oninput()};
  set(0,2);set(1,2);set(2,4);set(3,1);rows[3][2].onclick();
  assert.equal(get('amount').textContent,'10문제');
@@ -40,7 +61,7 @@ test('sample, selection, generation, answers and clearing',()=>{
  set(0,5);assert.equal(get('cost').textContent,'—');get('make').onclick();assert.match(get('status').textContent,/최대 4/);
  set(0,1.5);assert.match(get('status').textContent,/정수/);
  set(0,1);rows[0][0].onclick();assert.equal(get('amount').textContent,'8문제');
- const more=get('advanced').children.map(r=>r.children[1].children[1]);
+ const more=inputs.filter(r=>!rows.includes(r)).map(r=>r[1]);
  assert.equal(more.length,12);
  for(const input of more){input.value='1';input.oninput()}
  assert.equal(get('amount').textContent,'20문제');
@@ -56,9 +77,9 @@ test('sample, selection, generation, answers and clearing',()=>{
      assert.equal(get('items').children[0].children[1].includes('힌트 ·'),level==='하');
    }
  }
- get('all').onclick();get('all').onclick();get('make').onclick();
+ tabs[2].onclick();set(3,0);get('make').onclick();
  assert.equal(get('items').children.length,0);
  assert.equal(get('task').hidden,false);
- get('resetExtra').onclick();assert.equal(get('amount').textContent,'0문제');
+ get('reset').onclick();assert.equal(get('amount').textContent,'0문제');
  get('clear').onclick();assert.equal(get('output').hidden,true);
 });

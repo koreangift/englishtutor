@@ -57,46 +57,100 @@ function choose(i,n){
  const offset=Math.round((sorted.length-n)*rank()/11);
  return shuffle(sorted.slice(offset,offset+n));
 }
-const controls=types.concat(advanced).map((t,i)=>{
+const groups=[
+ ['어법',[4]],['어휘',[5,2]],['추론',[6,13]],
+ ['내용 이해',[7,8,9,10,11]],['글의 흐름',[0,1,12]],['서술형',[14,15,3]]
+];
+const presets=[
+ ['내신 대비',[3,2,1,1,1,2]],['수능 대비',[1,1,3,2,3,0]],
+ ['서술형 집중',[0,0,0,0,0,10]],['종합 연습',[2,2,2,2,1,1]],['직접 선택',null]
+];
+function counter(t, initial, change, group=false){
  const el=tag=>document.createElement(tag);
- const row=el('div'),l=el('label'),c=el('input'),hint=el('small'),step=el('div'),field=el('input');
+ const row=el('div'),l=el(group?'button':'label'),c=el('input'),hint=el('small'),step=el('div'),field=el('input');
  row.className='typeRow';step.className='stepper';
- c.type='checkbox';c.checked=i<2;
+ c.type='checkbox';c.ariaLabel=t+' 선택';
  field.type='number';field.min=0;field.max=50;field.step=1;field.inputMode='numeric';
  field.ariaLabel=t+' 문제 수';
  function set(n){field.value=String(n);c.checked=n>0}
- set(i<2?1:0);
- c.onchange=()=>{set(c.checked?1:0);update()};
- field.oninput=()=>{c.checked=Number(field.value)>0;update()};
- field.onblur=()=>{if(!field.value){set(0);update()}};
+ set(initial);
+ c.onchange=()=>{set(c.checked?1:0);change()};
+ field.oninput=()=>{c.checked=Number(field.value)>0;change()};
+ field.onblur=()=>{if(!field.value){set(0);change()}};
  function arrow(d){
    const b=el('button');b.textContent=d<0?'▾':'▴';b.ariaLabel=t+(d<0?' 줄이기':' 늘리기');
-   b.onclick=()=>{set(Math.max(0,Math.min(50,Math.floor(Number(field.value)||0)+d)));update()};
+   b.onclick=()=>{set(Math.max(0,Math.min(50,Math.floor(Number(field.value)||0)+d)));change()};
    return b;
  }
  const down=arrow(-1),up=arrow(1);
- step.append(down,field,up);l.append(c,t,hint);row.append(l,step);$(i<4?'types':'advanced').append(row);
- return {c,field,hint,up,down,set}
+ step.append(down,field,up);
+ if(group){l.append(t);row.append(c,l,step)}
+ else {l.append(c,t,hint);row.append(l,step)}
+ return {row,l,c,field,hint,up,down,set}
+}
+const controls=types.concat(advanced).map((t,i)=>counter(t,i<2?1:0,()=>manual()));
+const qty=i=>Number(controls[i].field.value);
+function distribute(ids,n){
+ ids.forEach((id,j)=>controls[id].set(Math.floor(n/ids.length)+(j<n%ids.length?1:0)));
+}
+const panels=groups.map(([title,ids])=>{
+ const wrap=document.createElement('div'),body=document.createElement('div');
+ const group=counter(title,0,()=>{
+   const n=Number(group.field.value);
+   if(Number.isInteger(n)&&n>=0&&n<=50){
+     const before=ids.reduce((sum,id)=>sum+qty(id),0);
+     if(Math.abs(before-n)===1 && ids.every(i=>Number.isInteger(qty(i))&&qty(i)>=0)){
+       const order=[...ids].sort((a,b)=>n>before?qty(a)-qty(b):qty(b)-qty(a));
+       controls[order[0]].set(qty(order[0])+n-before);
+     }else distribute(ids,n);
+   }
+   manual(group);
+ },true);
+ group.row.className+=' category';
+ body.hidden=true;body.className='subtypes';
+ group.l.ariaExpanded='false';
+ group.l.onclick=()=>{body.hidden=!body.hidden;group.l.ariaExpanded=String(!body.hidden)};
+ ids.forEach(i=>body.append(controls[i].row));
+ wrap.append(group.row,body);$('types').append(wrap);
+ return group;
 });
+let active='직접 선택';
+const tabs=presets.map(([title,values])=>{
+ const b=document.createElement('button');b.textContent=title;
+ b.onclick=()=>{
+   active=title;
+   if(values)groups.forEach(([,ids],i)=>distribute(ids,values[i]));
+   update();
+ };
+ $('presets').append(b);return b;
+});
+function manual(skip){active='직접 선택';update(skip)}
 const source=()=>$('source').value.trim().replace(/\s+/g,' ');
 let passage='',options=candidates('');
-function update(){
+function update(skip){
  const s=source();
  if(s!==passage){passage=s;options=candidates(s)}
  let n=0,extra=0,warning='';
  controls.forEach(({field,hint,down,up},i)=>{
    const qty=Number(field.value),max=i<4?Math.min(50,options.targets[i].length):50;
-   hint.textContent=i>=4?'':s?'최대 '+max+'문제':['4문장 이상','5문장 이상','원문 어휘','문장 완성'][i];
+   hint.textContent=i>=4?'요청문':s?'최대 '+max+'문제':['4문장 이상','5문장 이상','원문 어휘','문장 완성'][i];
    down.disabled=qty<=0;up.disabled=qty>=50;
    if(!Number.isInteger(qty)||qty<0||qty>50||field.validity?.badInput)warning='유형별 0~50 사이의 정수를 입력하세요.';
    else {n+=qty;if(i>=4)extra+=qty;if(s&&qty>max&&!warning)warning=types[i]+' 유형은 이 지문에서 최대 '+max+'문제까지 가능해요. 수량을 줄이거나 지문을 바꿔 주세요.'}
  });
+ panels.forEach((p,i)=>{
+   const sum=groups[i][1].reduce((v,id)=>v+qty(id),0);
+   if(skip!==p)p.set(sum);
+   const val=Number(p.field.value);
+   p.down.disabled=val<=0;p.up.disabled=val>=50;
+   if(sum>50||val>50||val<0||!Number.isInteger(val)||p.field.validity?.badInput)
+     warning=groups[i][0]+' 유형은 0~50 사이의 정수를 입력하세요.';
+ });
+ tabs.forEach(b=>b.ariaPressed=String(b.textContent===active));
  const cost=$('cost');
  if(cost)cost.textContent=warning?'—':(n*100).toLocaleString('ko-KR')+'원';
- $('selected').textContent=extra?extra+'문제 선택':'펼치기';
  $('make').textContent=extra?(extra===n?'출제 요청문 만들기':'기본 문제와 심화 요청문 만들기'):'✦　문제 만들기';
  $('amount').textContent=n+'문제';
- $('all').textContent=controls.slice(0,4).every(x=>x.c.checked)?'전체 해제':'전체 선택';
  $('count').textContent=words(s).length+' 단어 · '+options.a.length+' 문장';
  $('output').hidden=true;$('status').className=warning?'error':'';
  $('status').textContent=warning||(extra?'바로 생성 '+(n-extra)+'문제 · 요청문 '+extra+'문제':'숫자를 입력하거나 ▼ / ▲ 버튼으로 문제 수를 조절하세요.');
@@ -105,12 +159,8 @@ function update(){
 $('sample').onclick=()=>{if(source()&&!confirm('현재 지문을 예시로 바꿀까요?'))return;$('source').value=example;update()};
 $('clear').onclick=()=>{$('source').value='';update();$('source').focus()};
 $('source').oninput=update;
-$('all').onclick=()=>{
- const on=controls.slice(0,4).some(x=>!x.c.checked);
- controls.slice(0,4).forEach(x=>x.set(on?Math.max(1,Number(x.field.value)):0));update()
-};
+$('reset').onclick=()=>{controls.forEach(x=>x.set(0));manual()};
 $('grade').onchange=$('level').onchange=update;
-$('resetExtra').onclick=()=>{controls.slice(4).forEach(x=>x.set(0));update()};
 $('copyTask').onclick=async()=>{
  const box=$('requestText');
  try{await navigator.clipboard.writeText(box.value);$('copyTask').textContent='복사 완료'}
@@ -119,6 +169,7 @@ $('copyTask').onclick=async()=>{
 $('make').onclick=()=>{
  const warn=text=>{$('status').className='error';$('status').textContent=text};
  if(!words(source()).length)return warn('영어 지문을 입력하거나 예시 지문을 선택하세요.');
+ if($('status').className==='error'&&panels.some(p=>p.field.validity?.badInput||Number(p.field.value)>50||Number(p.field.value)<0||!Number.isInteger(Number(p.field.value))))return;
  if(!update())return;
  if(!controls.some(x=>x.c.checked))return warn('유형별 문제 수를 입력하세요.');
  const specs=advanced.flatMap((t,i)=>Number(controls[i+4].field.value)?[t+' '+controls[i+4].field.value+'문제']:[]);
@@ -168,7 +219,7 @@ $('price').onclick=()=>{
  });
  $('info').append(box,result);box.children[0].click()
 };
-$('guide').onclick=()=>show('사용 가이드','1. 영어 지문을 붙여 넣거나 예시 지문을 선택하세요.\n2. 학년과 난이도를 고르고, 심화 유형은 펼쳐서 선택하세요. 심화 문항은 복사용 요청문으로 제공됩니다. 유형별로 숫자를 입력하거나 화살표 키와 ▼ / ▲ 버튼으로 조절하세요. 0은 제외합니다. 단어 빈칸은 서로 다른 긴 단어가 5개 이상, 어순 배열은 5~24단어 문장이 필요해요.\n3. 문제 만들기를 누르고 정답과 문맥을 확인하세요.\n4. 정답을 숨긴 뒤 인쇄하면 학생용으로 저장돼요.\n\n지문은 브라우저에서만 처리하며 저장하지 않아요.');
+$('guide').onclick=()=>show('사용 가이드','1. 영어 지문을 붙여 넣거나 예시 지문을 선택하세요.\n2. 학년과 난이도를 고르고, 추천 조합을 선택하거나 대표 유형을 눌러 세부 수량을 바꾸세요. 직접 선택은 수량을 유지합니다. 요청문 표시가 있는 유형은 복사해서 ChatGPT에 붙여 넣으세요. 유형별로 숫자를 입력하거나 화살표 키와 ▼ / ▲ 버튼으로 조절하세요. 0은 제외합니다. 단어 빈칸은 서로 다른 긴 단어가 5개 이상, 어순 배열은 5~24단어 문장이 필요해요.\n3. 문제 만들기를 누르고 정답과 문맥을 확인하세요.\n4. 정답을 숨긴 뒤 인쇄하면 학생용으로 저장돼요.\n\n지문은 브라우저에서만 처리하며 저장하지 않아요.');
 update();
 
 
