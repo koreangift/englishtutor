@@ -30,3 +30,14 @@
 @media(max-width:850px){#guide{position:static;padding:5px}nav{gap:12px}.brand{width:100%}#account{margin-left:auto}}
 @media(max-width:440px){#account{position:absolute;top:15px;right:5%}.brand{font-size:16px}}
 @media(max-width:340px){#account{position:static}}
+.typeRow{display:flex;align-items:center;gap:8px;border-radius:12px;border:1px solid #dce4ef;padding:10px 12px}
+.typeRow:has(:checked){background:#f0f5ff;border-color:#5484ff}
+.typeRow label{border:none;flex:1;padding:4px 0;flex-wrap:wrap;gap:6px}
+.typeRow small{font-size:12px}
+.stepper{display:flex;align-items:center;background:white;border:1px solid #ccd9ed;border-radius:9px;overflow:hidden}
+.stepper button{width:32px;height:36px;font-size:18px;color:#2158e7}
+.stepper button:disabled{color:#a6b2c5}
+.stepper input{width:50px;height:36px;padding:0 1px;text-align:center;border:0;border-inline:1px solid #e4eaf4;color:#142951;font:bold 16px Arial;outline-offset:-2px}
+.stepper button:focus-visible{outline-offset:-3px}
+@media(max-width:510px){.typeRow small{width:100%;padding-left:24px}.typeRow{padding:7px}.stepper input{width:42px}}
+@media(max-width:350px){.typeRow label{font-size:13px}.stepper button{width:26px}}

@@ -27,5 +27,14 @@ test('sample, selection, generation, answers and clearing',()=>{
  get('make').onclick();assert.equal(get('items').children.length,4);
  const answers=document.querySelectorAll();assert.ok(answers.every(p=>p.hidden));get('answers').onclick();assert.ok(answers.every(p=>!p.hidden));
  }
- get('clear').onclick();assert.equal(get('output').hidden,true);
+ const rows=get('types').children.map(r=>r.children[1].children);
+ const set=(i,n)=>{rows[i][1].value=String(n);rows[i][1].oninput()};
+ set(0,2);set(1,2);set(2,4);set(3,1);rows[3][2].onclick();
+ assert.equal(get('amount').textContent,'10문제');
+ get('make').onclick();assert.equal(get('items').children.length,10);
+ assert.equal(new Set(get('items').children.slice(4,8).map(a=>a.children[1].split('\n')[0])).size,4);
+ set(0,0);get('make').onclick();assert.equal(get('items').children.length,8);
+ set(0,5);get('make').onclick();assert.match(get('status').textContent,/최대 4/);
+ set(0,1.5);assert.match(get('status').textContent,/정수/);
+ set(0,1);rows[0][0].onclick();assert.equal(get('amount').textContent,'8문제'); get('clear').onclick();assert.equal(get('output').hidden,true);
 });
