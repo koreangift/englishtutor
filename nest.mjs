@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import {examRoute} from './exam.mjs';
 import { NestFactory } from '@nestjs/core';
 import { Controller, Module, Get, Post, Delete, Req, Res, Inject, Injectable } from '@nestjs/common';
 import legacy, { siteConfig, publicMaterials } from './server.mjs';
@@ -10,6 +11,8 @@ class LibraryService {
 Injectable()(LibraryService);
 
 class SiteController {
+  exam(req,res){return examRoute(req,res)}
+  examConfig(req,res){return examRoute(req,res)}
   constructor(library) { this.library = library; }
   health() { return { status: 'ok', app: 'englishtutor' }; }
   config() { return this.library.configuration(); }
@@ -33,6 +36,8 @@ function route(method, path, name, raw = false) {
   method(path)(proto, name, Object.getOwnPropertyDescriptor(proto, name));
 }
 route(Get, 'api/health', 'health');
+route(Get,'api/exam','examConfig',true);
+route(Post,'api/exam','exam',true);
 route(Get, 'api/config', 'config');
 route(Get, 'api/materials', 'materials');
 route(Get, 'api/admin/materials', 'admin', true);

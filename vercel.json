@@ -11,6 +11,7 @@
           "storage.mjs",
           "policy.mjs",
           "nest.mjs",
+          "exam.mjs",
           "server.mjs"
         ]
       }

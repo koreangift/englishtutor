@@ -129,6 +129,10 @@ const source=()=>$('source').value.trim().replace(/\s+/g,' ');
 let passage='',options=candidates('');
 function update(skip){
  revision++;
+ $('audit').hidden=true;
+ $('editors').replaceChildren();
+ $('output').className='';
+ const cloud=$('cloud').checked;
  $('reply').value=$('reviewStatus').textContent='';
  $('localAI').disabled=false;
  const s=source();
@@ -139,7 +143,7 @@ function update(skip){
    hint.textContent=i>=4?'AI 출제':s?'최대 '+max+'문제':['4문장 이상','5문장 이상','원문 어휘','문장 완성'][i];
    down.disabled=qty<=0;up.disabled=qty>=50;
    if(!Number.isInteger(qty)||qty<0||qty>50||field.validity?.badInput)warning='유형별 0~50 사이의 정수를 입력하세요.';
-   else {n+=qty;if(i>=4)extra+=qty;if(s&&qty>max&&!warning)warning=types[i]+' 유형은 이 지문에서 최대 '+max+'문제까지 가능해요. 수량을 줄이거나 지문을 바꿔 주세요.'}
+   else {n+=qty;if(i>=4)extra+=qty;if(!cloud&&s&&qty>max&&!warning)warning=types[i]+' 유형은 이 지문에서 최대 '+max+'문제까지 가능해요. 수량을 줄이거나 지문을 바꿔 주세요.'}
  });
  panels.forEach((p,i)=>{
    const sum=groups[i][1].reduce((v,id)=>v+qty(id),0);
@@ -157,6 +161,11 @@ function update(skip){
  $('count').textContent=words(s).length+' 단어 · '+options.a.length+' 문장';
  $('output').hidden=true;$('status').className=warning?'error':'';
  $('status').textContent=warning||(extra?'바로 생성 '+(n-extra)+'문제 · AI 출제 '+extra+'문제':'숫자를 입력하거나 ▼ / ▲ 버튼으로 문제 수를 조절하세요.');
+ if(cloud){
+  $('make').textContent='✦ 문제 만들기 · AI 최종 검수';
+  if(n>10||s.length>4000)warning='한 번에 10문제, 지문 4,000자까지 가능합니다.';
+  $('status').textContent=warning||'OpenAI 유료 호출 · 출제 후 자동 검수';
+ }
  return !warning;
 }
 $('sample').onclick=()=>{if(source()&&!confirm('현재 지문을 예시로 바꿀까요?'))return;$('source').value=example;update()};
@@ -175,6 +184,7 @@ $('make').onclick=()=>{
  if($('status').className==='error'&&panels.some(p=>p.field.validity?.badInput||Number(p.field.value)>50||Number(p.field.value)<0||!Number.isInteger(Number(p.field.value))))return;
  if(!update())return;
  if(!controls.some(x=>x.c.checked))return warn('유형별 문제 수를 입력하세요.');
+ if($('cloud').checked)return runCloud();
  const specs=advanced.flatMap((t,i)=>Number(controls[i+4].field.value)?[t+' '+controls[i+4].field.value+'문제']:[]);
  $('settings').textContent=grade()+' · 난이도 '+level();
  $('task').hidden=!specs.length;
@@ -219,7 +229,7 @@ $('price').onclick=()=>{
  });
  $('info').append(box,result);box.children[0].click()
 };
-$('guide').onclick=()=>show('사용 가이드','1. 영어 지문을 붙여 넣거나 예시 지문을 선택하세요.\n2. 학년과 난이도를 고르고, 추천 조합을 선택하거나 대표 유형을 눌러 세부 수량을 바꾸세요. 직접 선택은 수량을 유지합니다. AI 출제 유형은 기기 AI 또는 요청문 복사를 이용하세요. ChatGPT 답변을 붙여 넣고 검사하면 문제지에 반영됩니다. 유형별로 숫자를 입력하거나 화살표 키와 ▼ / ▲ 버튼으로 조절하세요. 0은 제외합니다. 단어 빈칸은 서로 다른 긴 단어가 5개 이상, 어순 배열은 5~24단어 문장이 필요해요.\n3. 문제 만들기를 누르고 정답과 문맥을 확인하세요.\n4. 정답을 숨긴 뒤 인쇄하면 학생용으로 저장돼요.\n\n지문은 브라우저에서만 처리하며 저장하지 않아요.');
+$('guide').onclick=()=>show('사용 가이드','1. 영어 지문을 붙여 넣거나 예시 지문을 선택하세요.\n2. 학년과 난이도를 고르고, 추천 조합을 선택하거나 대표 유형을 눌러 세부 수량을 바꾸세요. 직접 선택은 수량을 유지합니다. AI 출제 유형은 기기 AI 또는 요청문 복사를 이용하세요. ChatGPT 답변을 붙여 넣고 검사하면 문제지에 반영됩니다. 유형별로 숫자를 입력하거나 화살표 키와 ▼ / ▲ 버튼으로 조절하세요. 0은 제외합니다. 단어 빈칸은 서로 다른 긴 단어가 5개 이상, 어순 배열은 5~24단어 문장이 필요해요.\n3. 문제 만들기를 누르고 정답과 문맥을 확인하세요.\n4. 정답을 숨긴 뒤 인쇄하면 학생용으로 저장돼요.\n\n기본 문제는 기기에서 처리합니다. 운영자 AI 사용 시 지문과 출제 조건 및 생성 문항을 OpenAI로 전송합니다.');
 let revision=0;
 const instructions=[
  '원문 다섯 표현을 순서대로 제시하고 한 곳만 어법 오류로 변형한다. 정답 해설에 교정 형태와 규칙을 쓴다.',
@@ -251,19 +261,24 @@ function examPrompt(specs){
 }
 const clean=s=>s.trim().replace(/\s+/g,' ');
 const canonical=s=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
-function inspectExam(raw){
+function parseQuestions(raw){
  let list;
  try{list=JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''))}
  catch{throw Error('답변이 JSON 형식인지, 끝까지 복사했는지 확인하세요.')}
  if(typeof list?.error==='string')throw Error(list.error);
- const remaining=advanced.map((_,i)=>qty(i+4)),total=remaining.reduce((a,b)=>a+b,0);
+ return list;
+}
+function inspectExam(raw,cloud=false){
+ const list=parseQuestions(raw);
+ const names=cloud?types.concat(advanced):advanced;
+ const remaining=names.map((_,i)=>qty(i+(cloud?0:4))),total=remaining.reduce((a,b)=>a+b,0);
  if(!Array.isArray(list)||list.length!==total)throw Error('심화 문제 '+total+'개가 필요합니다. 답변의 문항 수를 확인하세요.');
  const seen=new Set();
  return list.map((q,i)=>{
   const check=(ok,msg)=>{if(!ok)throw Error((i+1)+'번 · '+msg)};
   const text=v=>typeof v==='string'&&v.trim().length>0;
   const ko=v=>text(v)&&/[가-힣]/.test(v);
-  const id=advanced.indexOf(q?.type);
+  const id=names.indexOf(q?.type);
   check(id>=0&&remaining[id]>0,'유형명 또는 유형별 수량이 맞지 않습니다.');
   remaining[id]--;
   check(ko(q.ask)&&text(q.body)&&ko(q.why),'발문, 본문, 한글 해설을 확인하세요.');
@@ -271,7 +286,7 @@ function inspectExam(raw){
   let answer,body=q.body,why='원문 근거 · '+q.evidence+'\n'+q.why;
   const key=canonical(q.ask)+'|'+canonical(body);
   check(!seen.has(key),'발문과 본문이 중복됩니다.');seen.add(key);
-  if(id>=10){
+  if(cloud?[3,14,15].includes(id):id>=10){
    check(text(q.answer)&&words(q.answer).length&&ko(q.rubric),'영어 모범 답안과 채점 기준이 필요합니다.');
    answer=q.answer;why+='\n채점 기준 · '+q.rubric;
   }else{
@@ -289,7 +304,7 @@ function inspectExam(raw){
 $('review').onclick=()=>{
  try{
   const all=qs.concat(inspectExam($('reply').value));
-  renderExam(all);
+  audit(parseQuestions($('reply').value).map(q=>({...q,issue:''})),false);
   $('reviewStatus').textContent='총 '+all.length+'문제 반영 완료. 정답 보기에서 의미상 복수 정답과 해설을 검수하세요.';
   $('status').textContent='문제지 초안 완성 · '+all.length+'문제';
  }catch(e){$('reviewStatus').textContent='반영하지 않았습니다. '+e.message}
@@ -318,4 +333,97 @@ $('localAI').onclick=async()=>{
   if(start===revision)$('localAI').disabled=false;
  }
 };
+$('cloud').onchange=update;
+if(typeof fetch==='function')fetch('/api/exam').then(r=>r.json()).then(c=>{
+ $('cloudOption').hidden=!c.enabled;
+}).catch(()=>{});
+
+async function runCloud(){
+ const token=sessionStorage.getItem('et.auth.v1');
+ if(!token){$('status').textContent='운영자 로그인 후 이용하세요.';return}
+ const start=revision;
+ $('make').disabled=true;
+ $('status').textContent='문제 생성 및 AI 최종 검수 중입니다. 창을 닫지 마세요.';
+ try{
+  const r=await fetch('/api/exam',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+   body:JSON.stringify({passage,grade:grade(),level:level(),counts:controls.map((_,i)=>qty(i)),consent:true})});
+  const data=await r.json();
+  if(start!==revision)return;
+  if(!r.ok)throw Error(data.error||'출제 실패');
+  audit(data.questions);
+ }catch(e){
+  if(start===revision)$('status').textContent='문제지 보류 · '+e.message;
+ }finally{$('make').disabled=false}
+}
+function audit(list,cloud=true){
+ const pending=new Set();
+ const note=$('auditNote');
+ $('audit').hidden=false;
+ $('task').hidden=cloud;
+ $('editors').replaceChildren();
+ $('settings').textContent=grade()+' · 난이도 '+level();
+ $('items').replaceChildren();
+ $('answers').hidden=$('print').hidden=true;
+ $('output').className='hold';
+ function refresh(){
+  try{
+   const checked=inspectExam(JSON.stringify(list),cloud);
+   const exam=cloud?checked:qs.concat(checked);
+   renderExam(exam);
+   $('print').hidden=pending.size>0;
+   $('output').className=pending.size?'hold':'';
+   note.textContent=pending.size?'확인 필요 '+pending.size+'문제 · 해당 문항을 검토하고 승인하면 인쇄할 수 있습니다.':cloud?'검수 완료 · 필요하면 문항을 열어 직접 수정하세요. AI 검수에도 오류가 남을 수 있습니다.':'심화 문항 형식 검사 완료 · AI 최종 검수 전입니다. 문항을 열면 직접 수정할 수 있습니다.';
+  }catch(e){
+   $('items').replaceChildren();
+   $('print').hidden=$('answers').hidden=true;
+   $('output').className='hold';
+   note.textContent='형식 검사 보류 · '+e.message;
+  }
+  $('status').textContent=note.textContent;
+ }
+ list.forEach((q,i)=>{
+  const details=document.createElement('details'),summary=document.createElement('summary');
+  const title=(i+1+(cloud?0:qs.length))+'. '+q.type+' · ';
+  summary.textContent=title+(q.issue?'확인 필요':cloud?'AI 통과':'형식 확인');
+  details.append(summary);
+  if(q.issue){
+   pending.add(i);details.open=true;
+   const why=document.createElement('p');why.textContent=q.issue;details.append(why);
+  }
+  const fields=[];
+  function field(label,key,value,index){
+   const l=document.createElement('label'),box=document.createElement('textarea');
+   l.textContent=label;box.value=String(value);box.rows=key==='body'?7:2;
+   l.append(box);details.append(l);
+   box.oninput=()=>{
+    pending.add(i);summary.textContent=title+'수정 중';
+    $('print').hidden=true;$('output').className='hold';
+    note.textContent='저장하지 않은 수정 사항이 있습니다.';
+   };
+   fields.push(()=>{
+    const v=box.value.trim();
+    if(index!==undefined)q[key][index]=v;
+    else q[key]=key==='answer'&&!written?Number(v):v;
+   });
+  }
+  const written=['어순 배열','서술형 영작','조건부 영작'].includes(q.type);
+  field('발문','ask',q.ask);field('본문 및 조건','body',q.body);
+  if(!written){
+   for(const key of ['options','reasons']){
+    q[key]=Array.from({length:5},(_,j)=>q[key][j]||'');
+    q[key].forEach((v,j)=>field(nums[j]+(key==='options'?' 보기':' 해설'),key,v,j));
+   }
+  }else field('채점 기준','rubric',q.rubric);
+  field(written?'모범 답안':'정답 번호','answer',q.answer);
+  field('원문 근거','evidence',q.evidence);field('해설','why',q.why);
+  const approve=document.createElement('button');
+  approve.textContent='직접 검토 완료 · 저장 및 승인';
+  approve.onclick=()=>{
+   fields.forEach(save=>save());pending.delete(i);
+   summary.textContent=title+'직접 검토';details.open=false;refresh();
+  };
+  details.append(approve);$('editors').append(details);
+ });
+ refresh();$('output').hidden=false;$('output').scrollIntoView();
+}
 update();

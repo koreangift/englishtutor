@@ -84,3 +84,10 @@
 #source{min-height:320px}
 @media(max-width:850px){#workspace>section:first-of-type{position:static}#source{min-height:175px}}
 @media(max-width:500px){.subtypes{margin-left:4px;padding-left:3px}.subtypes .stepper button{width:24px}.subtypes .stepper input{width:36px}.subtypes .typeRow{gap:3px}.category{padding:5px 8px}}
+#cloudOption,#audit{background:#edf4ff;border-radius:14px;padding:16px;margin:16px 0}
+#cloudOption p,#audit p{font-size:14px;line-height:1.6}
+#audit details{background:white;padding:12px;border-radius:10px;margin:8px 0}
+#audit summary{cursor:pointer;font-weight:700}
+#audit textarea{display:block;width:100%;font:inherit;min-height:68px;margin:6px 0 12px}
+#audit button{border-radius:10px;background:#2059ed;color:white;padding:10px}
+@media print{#audit,#output.hold{display:none!important}}
