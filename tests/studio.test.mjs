@@ -23,6 +23,8 @@ test('sample, selection, generation, answers and clearing',()=>{
  vm.runInNewContext(readFileSync(new URL('../public/studio.js',import.meta.url),'utf8'),{document});
  get('sample').onclick();get('all').onclick();
  assert.equal(get('amount').textContent,'4문제');
+ assert.equal(get('cost').textContent,'400원');
+ get('all').onclick();assert.equal(get('cost').textContent,'0원');get('all').onclick();
  for(let i=0;i<100;i++){
  get('make').onclick();assert.equal(get('items').children.length,4);
  const answers=document.querySelectorAll();assert.ok(answers.every(p=>p.hidden));get('answers').onclick();assert.ok(answers.every(p=>!p.hidden));
@@ -33,8 +35,9 @@ test('sample, selection, generation, answers and clearing',()=>{
  assert.equal(get('amount').textContent,'10문제');
  get('make').onclick();assert.equal(get('items').children.length,10);
  assert.equal(new Set(get('items').children.slice(4,8).map(a=>a.children[1].split('\n')[0])).size,4);
- set(0,0);get('make').onclick();assert.equal(get('items').children.length,8);
- set(0,5);get('make').onclick();assert.match(get('status').textContent,/최대 4/);
+ assert.equal(get('cost').textContent,'1,000원');
+ set(0,0);assert.equal(get('cost').textContent,'800원');get('make').onclick();assert.equal(get('items').children.length,8);
+ set(0,5);assert.equal(get('cost').textContent,'—');get('make').onclick();assert.match(get('status').textContent,/최대 4/);
  set(0,1.5);assert.match(get('status').textContent,/정수/);
  set(0,1);rows[0][0].onclick();assert.equal(get('amount').textContent,'8문제'); get('clear').onclick();assert.equal(get('output').hidden,true);
 });

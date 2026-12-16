@@ -41,3 +41,5 @@
 .stepper button:focus-visible{outline-offset:-3px}
 @media(max-width:510px){.typeRow small{width:100%;padding-left:24px}.typeRow{padding:7px}.stepper input{width:42px}}
 @media(max-width:350px){.typeRow label{font-size:13px}.stepper button{width:26px}}
+
+.estimate{background:#edf4ff;border-radius:12px;padding:13px 16px;margin-top:12px}.estimate b{font-size:21px;color:#174ed5}.estimate small{display:block;margin-top:3px;color:#435e87;font-size:12px}

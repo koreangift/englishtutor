@@ -71,6 +71,8 @@ function update(){
    if(!Number.isInteger(qty)||qty<0||qty>50||field.validity?.badInput)warning='유형별 0~50 사이의 정수를 입력하세요.';
    else {n+=qty;if(s&&qty>max&&!warning)warning=types[i]+' 유형은 이 지문에서 최대 '+max+'문제까지 가능해요. 수량을 줄이거나 지문을 바꿔 주세요.'}
  });
+ const cost=$('cost');
+ if(cost)cost.textContent=warning?'—':(n*100).toLocaleString('ko-KR')+'원';
  $('amount').textContent=n+'문제';$('all').textContent=controls.every(x=>x.c.checked)?'전체 해제':'전체 선택';
  $('count').textContent=words(s).length+' 단어 · '+options.a.length+' 문장';
  $('output').hidden=true;$('status').className=warning?'error':'';
