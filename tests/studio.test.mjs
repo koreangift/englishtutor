@@ -4,7 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 import handler from '../server.mjs';
 test('studio and library routes',async()=>{
- for(const url of ['/','/index.html','/library.html','/studio.js','/studio.css','/app.js','/style.css']){
+ for(const url of ['/','/index.html','/library.html','/studio.js','/account.js','/studio.css','/app.js','/style.css']){
  let status,body;
  await handler({method:'GET',url,headers:{host:'localhost'}},{setHeader(){},writeHead(n){status=n},end(b){body=b}});
  assert.equal(status,200);assert.ok(body.length>0);

@@ -11,7 +11,7 @@ test('Vercel handler boots Nest and serves existing routes', async () => {
   await api.post('/api/materials').send({}).expect(401);
   await api.delete('/api/materials/abc').expect(401);
   await api.get('/privacy').expect(200);
-  await api.get('/').expect(200,/studio.js/);
+  await api.get('/').expect(200,/account.js/);
   await api.get('/library.html').expect(200,/app.js/);
   await api.get('/api/unknown').expect(404);
 });

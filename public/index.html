@@ -3,7 +3,7 @@
 <title>English Tutor · 영어 변형문제 만들기</title>
 <link rel="stylesheet" href="studio.css">
 <header><nav><a class="brand" href="index.html"><svg width="35" height="35" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#225af3"/><path d="M7 10q6-1 10 3v15q-4-4-10-3M29 10q-6-1-10 3v15q4-4 10-3" fill="white"/></svg>English Tutor</a>
-<a class="active" href="#workspace">문제 만들기</a><a href="library.html#library">자료실</a><button id="guide">ⓘ　사용 가이드</button></nav></header>
+<a class="active" href="#workspace">문제 만들기</a><a href="library.html#library">자료실</a><button id="price">요금제</button><button id="guide">ⓘ　사용 가이드</button><button id="account">로그인 / 회원가입</button></nav></header>
 <main>
 <div class="hero">
 <div><b class="tag">ENGLISH WORKSHEET STUDIO</b>
@@ -29,11 +29,23 @@
 <div id="types"></div>
 <div class="line"><strong>총 문제 수</strong><b id="amount"></b></div>
 <button id="make">✦　문제 만들기</button>
-<small id="status" role="status">개인 학습용 · 입력한 지문은 브라우저에서만 처리해요.</small></section>
+<small id="status" role="status">무료 미리보기 · AI 연결 전이라 기본 유형만 제공해요.</small></section>
 </div>
 <div id="output" hidden><div class="line"><h2>문제지 미리보기</h2><button id="answers">정답 보기</button><button id="print">인쇄 / PDF</button></div><div id="items"></div></div>
 <footer>© English Tutor <a href="/privacy">개인정보 처리 안내</a><a href="/terms">이용약관</a><a href="/copyright">저작권·신고</a></footer>
 </main>
 <dialog><button id="close" aria-label="닫기">×</button><div id="info"></div></dialog>
-
+<dialog id="member" aria-labelledby="memberTitle">
+<button id="exitMember" aria-label="닫기">×</button>
+<h2 id="memberTitle">로그인</h2>
+<p id="memberMessage" role="status"></p>
+<div id="privacyNote"><a href="/privacy" target="_blank" rel="noopener">개인정보 처리 안내 ↗</a> · <a href="/terms" target="_blank" rel="noopener">이용약관 ↗</a></div>
+<form id="memberForm" method="dialog">
+<label id="emailRow">이메일<input required type="email" id="memberEmail" autocomplete="email" placeholder="name@example.com"></label>
+<label id="passwordRow">비밀번호<input required type="password" id="memberPassword" autocomplete="current-password"></label>
+<button id="submitMember" type="submit">로그인</button>
+</form>
+<div id="memberLinks"></div>
+</dialog>
+<script src="account.js"></script>
 <script src="studio.js"></script></html>

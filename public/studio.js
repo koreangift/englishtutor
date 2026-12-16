@@ -38,7 +38,7 @@ function update(){
  const n=checks.filter(c=>c.checked).length;
  $('amount').textContent=n+'문제';$('all').textContent=n===4?'전체 해제':'전체 선택';
  $('count').textContent=words(source()).length+' 단어 · '+split(source()).length+' 문장';
- $('output').hidden=true;$('status').className='';$('status').textContent='개인 학습용 · 입력한 지문은 브라우저에서만 처리해요.';
+ $('output').hidden=true;$('status').className='';$('status').textContent='무료 미리보기 · AI 연결 전이라 기본 유형만 제공해요.';
 }
 $('sample').onclick=()=>{if(source()&&!confirm('현재 지문을 예시로 바꿀까요?'))return;$('source').value=example;update()};
 $('clear').onclick=()=>{$('source').value='';update();$('source').focus()};
@@ -61,5 +61,29 @@ function show(title,text){
  const h=document.createElement('h2'),p=document.createElement('p');h.textContent=title;p.textContent=text;$('info').replaceChildren(h,p);document.querySelector('dialog').showModal()
 }
 $('close').onclick=()=>document.querySelector('dialog').close();
+const plans=[
+ ['무료 체험',0,3],['1천 원',1000,10],['3천 원',3000,31],['5천 원',5000,52],
+ ['1만 원',10000,105],['3만 원',30000,320],['월간',29900,350,1],
+ ['연간',239000,280,12],['학원',69900,1150,1]
+];
+$('price').onclick=()=>{
+ show('요금제 모의 계산','현재 모든 문제는 무료입니다. 아래 숫자는 계산 예시이며 결제나 구독은 이루어지지 않습니다.');
+ const box=document.createElement('div'),result=document.createElement('output');
+ box.className='plans';
+ const won=n=>n.toLocaleString('ko-KR')+'원';
+ plans.forEach(([title,price,count,months])=>{
+   const b=document.createElement('button');
+   for(const value of [title,won(price),(months?'월 ':'')+count.toLocaleString('ko-KR')+'문제']){
+     const cell=document.createElement('span');cell.textContent=value;b.append(cell);
+   }
+   b.onclick=()=>{
+     for(const el of box.children)el.setAttribute('aria-pressed',String(el===b));
+     const total=count*(months||1);
+     result.textContent=title+' · '+(months===12?'연간 ':'총 ')+total.toLocaleString('ko-KR')+'문제 · 문항당 약 '+won(Math.round(price/total));
+   };
+   box.append(b);
+ });
+ $('info').append(box,result);box.children[0].click()
+};
 $('guide').onclick=()=>show('사용 가이드','1. 영어 지문을 붙여 넣거나 예시 지문을 선택하세요.\n2. 원하는 유형을 고르면 유형별로 한 문제씩 만들어요. 단어 빈칸은 서로 다른 긴 단어가 5개 이상, 어순 배열은 5~24단어 문장이 필요해요.\n3. 문제 만들기를 누르고 정답과 문맥을 확인하세요.\n4. 정답을 숨긴 뒤 인쇄하면 학생용으로 저장돼요.\n\n지문은 브라우저에서만 처리하며 저장하지 않아요.');
 update();

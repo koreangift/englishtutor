@@ -1,6 +1,8 @@
 (() => {
   const base = 'https://taanohtqfokruzqqwtxs.supabase.co';
   const apikey = 'sb_publishable_g6-9HbYPn34dtVmWvQEVSQ_31u-yt7U';
+  const redirect = location.hostname === 'englishtutor-six.vercel.app'
+    ? '?redirect_to=' + encodeURIComponent('https://englishtutor-six.vercel.app/') : '';
   const id = name => document.getElementById(name);
   const modal = id('member'), form = id('memberForm'), button = id('account');
   const email = id('memberEmail'), password = id('memberPassword');
@@ -45,7 +47,7 @@
     password.placeholder = mode==='login'?'비밀번호 입력':'10자 이상 입력';
     id('memberLinks').replaceChildren();
     message.textContent = notice || (profile ? user.email+'\n'+(balance==null?'잔여 문항 조회 실패':'잔여 '+balance+'문제')+'\n현재 미리보기는 잔여량을 차감하지 않습니다.' :
-      mode==='signup'?'신규 가입 시 3문제가 지급됩니다. 이메일 인증 후 로그인하세요.' :
+      mode==='signup'?'테스트 가입 시 3문제를 지급합니다. 현재 인증 메일은 프로젝트 팀원 주소로만 받을 수 있습니다. 일반 방문자는 가입 없이 문제를 만들 수 있습니다.' :
       mode==='recover'?'가입한 이메일로 재설정 링크를 보내드립니다.' :
       update?'다른 사이트에서 쓰지 않는 비밀번호를 입력하세요.':'이메일로 로그인하면 잔여 문항을 확인할 수 있어요.');
     if(profile) {
@@ -78,8 +80,8 @@
     message.textContent='잠시만 기다려 주세요.';
     try {await task()}
     catch(e) {
-      if(e.status===401||e.status===403) {clear();view('login','인증이 만료되었거나 거부됐습니다. 다시 로그인하세요.')}
-      else message.textContent=e.status===429?'요청이 많습니다. 잠시 후 다시 시도하세요.':
+      if(e.status===401||(user&&e.status===403)) {clear();view('login','인증이 만료되었거나 거부됐습니다. 다시 로그인하세요.')}
+      else message.textContent=e.status===403?'메일 수신이 허용된 주소인지 확인해 주세요.':e.status===429?'요청이 많습니다. 잠시 후 다시 시도하세요.':
         mode==='login'&&e.status===400?'이메일과 비밀번호, 이메일 인증 여부를 확인해 주세요.':
         '처리하지 못했습니다. 연결 상태와 입력 내용을 확인해 주세요.';
     } finally {busy=submit.disabled=false;password.value=''}
@@ -101,7 +103,7 @@
     run(async()=>{
       const address=email.value.trim();
       if(mode==='recover'){
-        await api('/auth/v1/recover','POST',{email:address});
+        await api('/auth/v1/recover'+redirect,'POST',{email:address});
         return view('login','등록된 주소라면 재설정 메일이 발송됩니다. 스팸함도 확인하세요.');
       }
       if(mode==='update'){
@@ -109,8 +111,8 @@
         clear();return view('login','비밀번호를 변경했습니다. 다시 로그인하세요.');
       }
       const signup=mode==='signup';
-      const result=await api('/auth/v1/'+(signup?'signup':'token?grant_type=password'),'POST',{email:address,password:password.value});
-      if(signup&&!result?.access_token)return view('login','인증 메일을 확인한 후 로그인하세요. 이미 가입했다면 기존 비밀번호를 사용하세요.');
+      const result=await api('/auth/v1/'+(signup?'signup'+redirect:'token?grant_type=password'),'POST',{email:address,password:password.value});
+      if(signup&&!result?.access_token)return view('login','팀원은 인증 메일을 확인한 뒤 로그인하세요. 일반 방문자에게는 인증 메일이 발송되지 않습니다.');
       if(!result?.access_token)throw new Error();
       await load(result.access_token);view('profile');
     });

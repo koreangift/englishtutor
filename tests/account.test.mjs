@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-const script=readFileSync(new URL('../account-preview.js',import.meta.url),'utf8');
+const script=readFileSync(new URL('../public/account.js',import.meta.url),'utf8');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function setup(hash='', protocol='http:'){
  const requests=[], elements={}, sessionStorage={setItem(k,v){this[k]=v},getItem(k){return this[k]},removeItem(k){delete this[k]}};
