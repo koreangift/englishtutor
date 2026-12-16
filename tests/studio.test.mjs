@@ -77,6 +77,27 @@ test('sample, selection, generation, answers and clearing',()=>{
      assert.equal(get('items').children[0].children[1].includes('힌트 ·'),level==='하');
    }
  }
+ get('reset').onclick();
+ more[2].value='1';more[2].oninput();
+ more[10].value='1';more[10].oninput();
+ get('make').onclick();
+ const evidence='A school library used to place',why='도서관의 배치에 대한 설명입니다.';
+ const item={type:'빈칸 추론',ask:'빈칸에 알맞은 말은?',body:'A school ___ used to place',evidence,why,options:['library','garden','bus','gym','pool'],answer:1,reasons:Array(5).fill(why)};
+ const essay={type:'서술형 영작',ask:'영작하시오.',body:'학교 도서관을 묘사하세요.',evidence,why,answer:'A school library used to place books near the entrance.',rubric:'어법과 내용 각 1점'};
+ function review(a,b=essay){
+   get('reply').value=JSON.stringify([a,b]);get('review').onclick();
+   return get('reviewStatus').textContent;
+ }
+ assert.match(review({...item,answer:[1,2]}),/정답 번호/);
+ assert.match(review({...item,evidence:'Not in text'}),/근거/);
+ assert.match(review({...item,options:Array(5).fill('same')}),/보기/);
+ assert.match(review(item,{...essay,rubric:''}),/채점/);
+ assert.match(review(item),/반영 완료/);
+ assert.match(review(item),/반영 완료/);
+ assert.equal(get('items').children.length,2);
+ get('answers').onclick();
+ assert.match(get('items').children[0].children[2].textContent,/① library/);
+ assert.match(get('items').children[1].children[2].textContent,/각 1점/);
  tabs[2].onclick();set(3,0);get('make').onclick();
  assert.equal(get('items').children.length,0);
  assert.equal(get('task').hidden,false);

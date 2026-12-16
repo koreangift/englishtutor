@@ -60,7 +60,11 @@
 #requestText{width:100%;min-height:170px;margin:10px 0;font:14px/1.6 Arial}
 @media(max-width:850px){#workspace:has(details[open]) section+section{position:static}}
 @media(max-width:480px){#extra{padding:10px}#advanced .typeRow{padding:5px;gap:4px}#advanced label{font-size:13px}#advanced .stepper button{width:23px}}
-@media print{#task button{display:none}}
+#task summary{cursor:pointer;margin:14px 0}
+#task button{padding:10px 16px;background:#2059ed;color:white;border-radius:10px;font-weight:700}
+#reply{width:100%;min-height:98px;margin:10px 0;font-size:14px}
+#reviewStatus{white-space:pre-line;font-weight:700}
+@media print{#task{display:none}}
 .quick{grid-column:1/-1;display:flex;align-items:center;gap:18px;background:#edf4ff;border:1px solid #c4d8fa;border-radius:16px;padding:14px 20px;color:#1746b2}
 #presets{display:flex;flex-wrap:wrap;gap:8px}
 #presets button{font-size:14px;font-weight:700;padding:10px 15px;border:1px solid #b5ccf6;border-radius:10px;background:white;color:#23447d}
