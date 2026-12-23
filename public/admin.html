@@ -1,0 +1,12 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Tutor · 관리자</title><link rel="stylesheet" href="/admin.css">
+<main><a href="/">English Tutor</a><h1 id="heading">관리자 인증</h1>
+<p id="note" role="status">계정 확인 중…</p>
+<form id="auth" hidden method="post">
+<label>관리자 아이디<input id="login" autocomplete="username" value="admin" readonly></label>
+<label id="setup" hidden>일회용 설정 코드<input type="password" id="code" autocomplete="off"></label>
+<label>비밀번호<input id="pw" type="password" required minlength="12" autocomplete="current-password"></label>
+<label id="repeat" hidden>비밀번호 확인<input id="again" type="password" autocomplete="new-password"></label>
+<button id="submit">로그인</button></form>
+<div id="home" hidden><h2>관리자 전용 현황</h2><p id="count"></p><button id="exit">로그아웃</button></div>
+<button id="retry" hidden>다시 확인</button></main><script src="/admin.js"></script></html>
